@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Docente - Sistema de Administración Educativa</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#072256',
+              800: '#0B3075',
+              700: '#10419B',
+            },
+            brand: {
+              blue: '#0D62D6',
+              hover: '#0A51B3',
+              light: '#EBF3FF',
+              soft: '#F4F8FF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #EDF4FE;
+      overflow-x: hidden;
+    }
+
+    .bg-wave-light {
+      background: radial-gradient(circle at 12% 18%, rgba(169, 206, 255, 0.55) 0%, transparent 42%),
+                  radial-gradient(circle at 88% 12%, rgba(185, 217, 255, 0.65) 0%, transparent 45%),
+                  radial-gradient(circle at 92% 88%, rgba(13, 98, 214, 0.25) 0%, transparent 40%),
+                  linear-gradient(135deg, #F3F8FF 0%, #E5EFFD 55%, #DCEBFE 100%);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+
+    .submenu-accordion {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease-out, opacity 0.22s ease;
+      opacity: 0;
+    }
+    .submenu-accordion.open {
+      max-height: 360px;
+      opacity: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-blue selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 1: INICIO DE SESIÓN Y REGISTRO DE CUENTA                     -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen w-full bg-wave-light flex flex-col justify-between relative overflow-hidden">
+    <!-- Decoraciones de ondas de fondo -->
+    <svg class="absolute -bottom-10 -right-10 w-80 h-80 text-brand-blue/80 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+      <path d="M45,-62C58.3,-52.8,69.1,-39.5,74.8,-24.2C80.5,-8.9,81.1,8.4,75.4,23.6C69.7,38.8,57.7,51.9,43.4,61.1C29.1,70.3,12.5,75.6,-3.8,80.8C-20.1,86,-36.1,91.1,-49.4,84.4C-62.7,77.7,-73.3,59.2,-78.9,40.3C-84.5,21.4,-85.1,2.1,-80.3,-15.5C-75.5,-33.1,-65.3,-49,-51.4,-58.1C-37.5,-67.2,-19.8,-69.5,-2.3,-66.3C15.2,-63.1,31.7,-71.2,45,-62Z" transform="translate(120 120)" />
+    </svg>
+
+    <!-- Header Superior Login -->
+    <header class="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-2 flex flex-col sm:flex-row items-center justify-between gap-4 z-10">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-navy-900 flex items-center justify-center text-white shadow-lg shadow-navy-900/20">
+          <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight leading-none">Gestión Docente</h1>
+          <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1">Sistema de Administración Educativa</p>
+        </div>
+      </div>
+
+      <div class="text-center sm:text-right">
+        <p class="text-xs sm:text-sm italic font-medium text-navy-900">
+          Gestiona, organiza y potencia<br class="hidden sm:inline" /> el talento docente
+        </p>
+        <div class="h-0.5 w-28 bg-brand-blue/60 rounded-full mt-1 mx-auto sm:ml-auto sm:mr-0"></div>
+      </div>
+    </header>
+
+    <!-- Tarjeta Central de Login / Registro -->
+    <main class="w-full max-w-5xl mx-auto px-4 py-4 sm:py-6 z-10 flex-1 flex items-center justify-center">
+      <div class="w-full bg-white rounded-3xl shadow-2xl shadow-navy-900/15 overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-white/80">
+        
+        <!-- Panel Izquierdo Ilustrado -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-[#2388F5] via-[#156EE3] to-[#0B46A8] text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden min-h-[290px] lg:min-h-[550px]">
+          <div class="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-white/10"></div>
+          <div class="absolute top-1/3 -right-10 w-36 h-36 rounded-full bg-sky-300/15"></div>
+
+          <!-- Pizarra y Docente SVG -->
+          <div class="relative z-10 flex-1 flex items-center justify-center">
+            <svg viewBox="0 0 360 320" class="w-full max-w-[300px] h-auto drop-shadow-xl">
+              <rect x="115" y="25" width="225" height="155" rx="14" fill="#1E4B7A" stroke="#64A5E8" stroke-width="5" />
+              <rect x="125" y="35" width="205" height="135" rx="8" fill="#25588D" />
+              <g transform="translate(190, 58)" stroke="#93C5FD" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="40,5 80,22 40,39 0,22" />
+                <path d="M16,29 V46 C16,52 64,52 64,46 V29" />
+                <line x1="74" y1="25" x2="74" y2="48" />
+              </g>
+              <rect x="235" y="162" width="75" height="12" rx="3" fill="#EF4444" />
+              <rect x="242" y="150" width="68" height="12" rx="3" fill="#3B82F6" />
+              <rect x="238" y="138" width="72" height="12" rx="3" fill="#F8FAFC" />
+
+              <path d="M40,120 C35,80 65,45 105,48 C142,50 160,82 152,125 C146,158 158,185 142,205 L45,205 C28,185 44,155 40,120 Z" fill="#1E1614" />
+              <path d="M55,200 C55,175 78,165 102,165 C126,165 148,175 155,205 L168,265 L42,265 Z" fill="#0B3B8C" />
+              <polygon points="88,165 116,165 102,215" fill="#FFFFFF" />
+              <path d="M72,110 C72,82 132,82 132,112 C132,142 118,158 102,158 C86,158 72,142 72,110 Z" fill="#FAD2B8" />
+              <path d="M72,106 C85,95 105,82 115,72 C122,86 130,96 134,104 C122,98 112,92 106,85 C98,96 84,103 72,106 Z" fill="#1E1614" />
+              <circle cx="91" cy="116" r="13" fill="none" stroke="#1E293B" stroke-width="2.5" />
+              <circle cx="121" cy="116" r="13" fill="none" stroke="#1E293B" stroke-width="2.5" />
+              <line x1="104" y1="116" x2="108" y2="116" stroke="#1E293B" stroke-width="2.5" />
+              <circle cx="91" cy="116" r="2.8" fill="#1E293B" />
+              <circle cx="121" cy="116" r="2.8" fill="#1E293B" />
+              <path d="M97,136 Q104,142 111,136" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" />
+
+              <rect x="64" y="185" width="46" height="62" rx="6" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2" />
+              <rect x="69" y="190" width="36" height="52" rx="3" fill="#60A5FA" opacity="0.45" />
+              <path d="M148,185 L186,162 L195,174 L154,205 Z" fill="#0B3B8C" />
+              <circle cx="192" cy="166" r="8" fill="#FAD2B8" />
+              <line x1="192" y1="166" x2="262" y2="95" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- Frase inferior -->
+          <div class="relative z-10 bg-navy-900/90 backdrop-blur-xs rounded-2xl p-4 text-center border border-white/10 mt-2">
+            <p class="font-bold italic text-base sm:text-lg leading-snug">
+              Educar hoy,<br />construye un mejor mañana
+            </p>
+            <div class="h-1 w-24 bg-sky-400 rounded-full mx-auto mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Pestañas Iniciar Sesión / Crear Cuenta -->
+        <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-white">
+          <div>
+            <!-- Selector de Pestañas -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-5">
+              <button id="tab-login-btn" type="button" onclick="switchAuthTab('login')" class="py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-brand-blue text-white shadow-sm cursor-pointer">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <span>Iniciar Sesión</span>
+              </button>
+              <button id="tab-register-btn" type="button" onclick="switchAuthTab('register')" class="py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all text-navy-900 hover:bg-white/70 cursor-pointer">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Crear Cuenta</span>
+              </button>
+            </div>
+
+            <!-- FORMULARIO 1: INICIAR SESIÓN -->
+            <div id="login-form-wrapper" class="space-y-4 animate-fade-in">
+              <div class="text-center">
+                <div class="w-12 h-12 rounded-full bg-navy-900 text-white flex items-center justify-center mx-auto shadow-md mb-2">
+                  <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-navy-900">Iniciar Sesión</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Accede al sistema con tu usuario registrado o correo</p>
+              </div>
+
+              <div id="login-error-box" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl p-3 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="login-error-text">Credenciales incorrectas.</span>
+              </div>
+
+              <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+                <div>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-900">
+                      <i data-lucide="user" class="w-4 h-4"></i>
+                    </span>
+                    <input id="login-user" type="text" required placeholder="Usuario o Correo Electrónico" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition" />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-900">
+                      <i data-lucide="lock" class="w-4 h-4"></i>
+                    </span>
+                    <input id="login-pass" type="password" required minlength="8" placeholder="Contraseña (mínimo 8 dígitos)" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition" />
+                    <button type="button" onclick="togglePasswordVisibility('login-pass', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-navy-900 cursor-pointer">
+                      <i data-lucide="eye-off" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                  <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+                    <input type="checkbox" checked class="rounded border-slate-300 text-brand-blue focus:ring-brand-blue" />
+                    Recordar mi cuenta
+                  </label>
+                  <button type="button" onclick="openRecoverAccountModal()" class="text-brand-blue font-semibold hover:underline cursor-pointer">
+                    ¿Olvidaste tu contraseña?
+                  </button>
+                </div>
+
+                <!-- Opción de Acceso con Token / Clave de un solo uso -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                  <label class="flex items-center justify-between text-xs font-bold text-navy-900 cursor-pointer">
+                    <span class="flex items-center gap-1.5">
+                      <i data-lucide="key-round" class="w-3.5 h-3.5 text-brand-blue"></i>
+                      Usar Clave / Token de un solo uso (2FA)
+                    </span>
+                    <input id="login-use-otp" type="checkbox" onchange="toggleLoginOtpField()" class="rounded border-slate-300 text-brand-blue focus:ring-brand-blue" />
+                  </label>
+                  <div id="login-otp-container" class="hidden mt-2">
+                    <input id="login-otp-code" type="text" maxlength="10" placeholder="Ingresa uno de tus 10 tokens (ej. TKN-ADM101)" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs font-mono uppercase focus:outline-none focus:border-brand-blue" />
+                    <p class="text-[10px] text-slate-500 mt-1">El token se invalidará automáticamente después de este inicio de sesión.</p>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-sm shadow-md shadow-brand-blue/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                  <i data-lucide="log-in" class="w-4 h-4"></i>
+                  <span>Ingresar al Sistema</span>
+                </button>
+              </form>
+
+              <!-- Botones de Acceso Rápido para Demo y Contactar Soporte -->
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <p class="text-center text-[11px] text-slate-500">Acceso rápido con usuario docente base (clave de 8 dígitos):</p>
+                <div>
+                  <button type="button" onclick="quickEnterBaseRole('docente')" class="w-full py-2 px-3 rounded-xl border border-brand-blue/30 bg-brand-light hover:bg-brand-blue hover:text-white text-brand-blue font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                    Entrar como Docente
+                  </button>
+                </div>
+                <button type="button" onclick="openSupportModal()" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                  <i data-lucide="headset" class="w-4 h-4 text-brand-blue"></i>
+                  <span>Contactar Soporte Técnico</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- FORMULARIO 2: CREAR CUENTA -->
+            <div id="register-form-wrapper" class="hidden space-y-3 animate-fade-in">
+              <div class="text-center">
+                <h2 class="text-xl font-extrabold text-navy-900">Crear Nueva Cuenta</h2>
+                <p class="text-xs text-slate-500">Se generarán automáticamente 10 tokens de un solo uso para tu cuenta</p>
+              </div>
+
+              <div id="register-error-box" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl p-2.5 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="register-error-text">Revisa los campos ingresados.</span>
+              </div>
+
+              <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="reg-role" value="docente" checked class="peer sr-only" onchange="toggleRegisterExtraFields()" />
+                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-blue peer-checked:bg-brand-light/60 flex items-center gap-2 transition">
+                      <i data-lucide="graduation-cap" class="w-5 h-5 text-brand-blue"></i>
+                      <div>
+                        <div class="text-xs font-bold text-navy-900">Soy Docente</div>
+                        <div class="text-[10px] text-slate-500">Crea legajo docente</div>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="reg-role" value="admin" class="peer sr-only" onchange="toggleRegisterExtraFields()" />
+                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-navy-900 peer-checked:bg-navy-900/5 flex items-center gap-2 transition">
+                      <i data-lucide="shield-check" class="w-5 h-5 text-navy-900"></i>
+                      <div>
+                        <div class="text-xs font-bold text-navy-900">Administrador</div>
+                        <div class="text-[10px] text-slate-500">Gestión total</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-navy-900 mb-1">Nombres *</label>
+                    <input id="reg-nombres" type="text" required placeholder="Ej. Carlos Alberto" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-navy-900 mb-1">Apellidos *</label>
+                    <input id="reg-apellidos" type="text" required placeholder="Ej. Mendoza Quispe" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-navy-900 mb-1">Correo Personal o Usuario *</label>
+                  <input id="reg-email" type="text" required placeholder="Ej. carlos.mendoza@colegio.edu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-navy-900 mb-1">DNI (8 dígitos) *</label>
+                    <input id="reg-dni" type="text" required maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="Ej. 45891234" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-navy-900 mb-1">Número de Celular *</label>
+                    <input id="reg-telefono" type="text" required maxlength="9" minlength="9" pattern="[0-9]{9}" placeholder="Ej. 987654321" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                  </div>
+                </div>
+
+                <div id="reg-docente-extra">
+                  <label class="block text-[11px] font-bold text-navy-900 mb-1">Especialidad / Curso Principal *</label>
+                  <input id="reg-curso" type="text" placeholder="Ej. Matemáticas, Historia, Ciencias..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-[11px] font-bold text-navy-900">Contraseña (mínimo 8 dígitos) *</label>
+                    <span id="reg-pass-counter" class="text-[11px] font-semibold text-slate-500">0 / 8 caracteres</span>
+                  </div>
+                  <div class="relative">
+                    <input id="reg-password" type="password" required minlength="8" oninput="updatePasswordStrengthCounter(this.value, 'reg-pass-counter')" placeholder="Crea una clave de 8 o más dígitos" class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+                    <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-navy-900 cursor-pointer">
+                      <i data-lucide="eye-off" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i>
+                  <span>Registrar Cuenta e Ingresar</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Footer interno tarjeta -->
+          <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+            <button id="toggle-auth-bottom-btn" type="button" onclick="switchAuthTab('register')" class="w-full py-2 rounded-xl border border-brand-blue/30 text-brand-blue hover:bg-brand-light font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>¿No tienes cuenta? Crear Cuenta Nueva</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Login -->
+    <footer class="w-full bg-white/70 backdrop-blur-xs border-t border-blue-100 py-3 px-4 sm:px-8 z-10">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-2">
+        <div class="flex items-center gap-2 font-semibold">
+          <i data-lucide="shield-check" class="w-4 h-4 text-navy-900"></i>
+          <span>Sistema Seguro • Tokens 2FA de un solo uso</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="openSupportModal()" class="font-bold text-brand-blue hover:underline flex items-center gap-1 cursor-pointer">
+            <i data-lucide="headset" class="w-3.5 h-3.5"></i>
+            <span>Contactar Soporte</span>
+          </button>
+          <div class="flex items-center gap-1.5 font-bold text-navy-900">
+            <i data-lucide="book-open" class="w-4 h-4 text-brand-blue"></i>
+            <span>Gestión Docente © 2025</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2: APLICACIÓN PRINCIPAL (ADMIN Y DOCENTE)                    -->
+  <!-- ===================================================================== -->
+  <div id="dashboard-screen" class="hidden min-h-screen w-full bg-wave-light flex relative">
+    
+    <!-- Overlay móvil para sidebar -->
+    <div id="mobile-sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-navy-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR IZQUIERDO AZUL MARINO CON MENÚS DESPLEGABLES -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-navy-900 text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl shrink-0">
+      <div class="flex flex-col h-full overflow-hidden">
+        <!-- Logo Sidebar -->
+        <div class="p-5 flex items-center justify-between border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="font-extrabold text-base leading-tight block">Gestión de</span>
+              <span class="font-extrabold text-base leading-tight block text-sky-300">Docentes</span>
+            </div>
+          </div>
+          <button type="button" onclick="closeMobileSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Badge indicador de Rol y Legajo -->
+        <div class="px-4 pt-3 pb-1">
+          <div id="sidebar-role-badge" class="px-3 py-2 rounded-xl bg-white/10 border border-white/10 text-[11px] font-bold uppercase tracking-wider text-sky-200 flex items-center justify-between">
+            <span id="sidebar-role-label">Portal Administrador</span>
+            <span id="sidebar-legajo-tag" class="px-2 py-0.5 rounded-md bg-brand-blue text-white text-[10px]">ADM</span>
+          </div>
+        </div>
+
+        <!-- Menú Navegación con Submenús Desplegables -->
+        <nav id="sidebar-nav-container" class="flex-1 overflow-y-auto custom-scroll px-3 py-3 space-y-1.5">
+          <!-- Se renderiza dinámicamente según el rol -->
+        </nav>
+
+        <!-- Cerrar Sesión + Decoración olas -->
+        <div class="relative pt-3 pb-5 px-3 border-t border-white/10 overflow-hidden">
+          <svg class="absolute bottom-0 left-0 w-full h-16 text-brand-blue/40 pointer-events-none" viewBox="0 0 260 60" preserveAspectRatio="none">
+            <path d="M0,25 C70,5 160,55 260,20 L260,60 L0,60 Z" fill="currentColor" />
+          </svg>
+
+          <button type="button" onclick="logoutUser()" class="relative z-10 w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-red-500/20 hover:text-red-200 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA: HEADER + CONTENIDO DINÁMICO + FOOTER -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+      
+      <!-- TOPBAR -->
+      <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-blue-100 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-4 shadow-xs">
+        <div class="flex items-center gap-3.5">
+          <button type="button" onclick="openMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-brand-light text-navy-900 hover:bg-brand-blue hover:text-white transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-1.5 h-9 rounded-full bg-brand-blue"></div>
+            <div>
+              <h2 id="topbar-title" class="text-base sm:text-xl font-extrabold text-navy-900 leading-tight">Sistema de Gestión de Docentes</h2>
+              <p id="topbar-subtitle" class="text-xs text-slate-500 font-medium">Menú Principal</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones Derecha: Notificaciones y Menú Desplegable de Perfil -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <!-- Botón Notificaciones -->
+          <div class="relative">
+            <button id="notif-dropdown-btn" type="button" onclick="toggleDropdown('notif-dropdown')" class="relative p-2.5 rounded-xl bg-brand-soft hover:bg-brand-light text-navy-900 transition cursor-pointer">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow">2</span>
+            </button>
+
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-blue-100 overflow-hidden z-50 animate-fade-in">
+              <div class="bg-navy-900 text-white px-4 py-2.5 flex items-center justify-between">
+                <span class="text-xs font-bold">Notificaciones Recientes</span>
+                <span class="text-[10px] bg-brand-blue px-2 py-0.5 rounded-full">2 nuevas</span>
+              </div>
+              <div class="divide-y divide-slate-100 text-xs">
+                <div class="p-3 hover:bg-slate-50 flex items-start gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-brand-blue mt-1.5 shrink-0"></span>
+                  <div>
+                    <p class="font-bold text-navy-900">Actualización del sistema</p>
+                    <p class="text-slate-500">Nuevos reportes de desempeño disponibles.</p>
+                  </div>
+                </div>
+                <div class="p-3 hover:bg-slate-50 flex items-start gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+                  <div>
+                    <p class="font-bold text-navy-900">Seguridad 2FA activa</p>
+                    <p class="text-slate-500">Gestiona tus 10 claves de un solo uso en Mi Legajo.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Menú Desplegable de Usuario -->
+          <div class="relative">
+            <button id="profile-dropdown-btn" type="button" onclick="toggleDropdown('profile-dropdown')" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-brand-soft hover:bg-brand-light border border-blue-100 transition cursor-pointer">
+              <div class="w-8 h-8 rounded-full bg-brand-blue text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </div>
+              <div class="text-left hidden sm:block">
+                <span id="topbar-user-name" class="text-xs sm:text-sm font-bold text-navy-900 block leading-tight">Usuario</span>
+                <span id="topbar-user-role-sub" class="text-[10px] text-slate-500 block leading-none">Rol</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+            </button>
+
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-blue-100 overflow-hidden z-50 animate-fade-in">
+              <div class="px-4 py-3 bg-brand-soft border-b border-blue-100">
+                <p id="dropdown-user-fullname" class="text-xs font-extrabold text-navy-900 truncate">Usuario</p>
+                <p id="dropdown-user-email" class="text-[11px] text-slate-500 truncate">usuario@colegio.edu</p>
+              </div>
+              <div class="p-1.5 space-y-1 text-xs font-semibold">
+                <button type="button" onclick="navigateTo('mi-legajo'); closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-brand-light text-navy-900 transition cursor-pointer">
+                  <i data-lucide="id-card" class="w-4 h-4 text-brand-blue"></i>
+                  <span>Mi Legajo y Tokens 2FA</span>
+                </button>
+                <button type="button" onclick="openSupportModal(); closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-brand-light text-navy-900 transition cursor-pointer">
+                  <i data-lucide="headset" class="w-4 h-4 text-brand-blue"></i>
+                  <span>Contactar Soporte</span>
+                </button>
+                <div class="border-t border-slate-100 my-1"></div>
+                <button type="button" onclick="logoutUser()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-red-50 text-red-600 transition cursor-pointer">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                  <span>Cerrar Sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA PRINCIPAL DE VISTAS -->
+      <main id="main-content-area" class="flex-1 p-4 sm:p-7 max-w-7xl w-full mx-auto animate-fade-in">
+        <!-- Se renderiza dinámicamente -->
+      </main>
+
+      <!-- FOOTER DASHBOARD -->
+      <footer class="bg-white/75 border-t border-blue-100 py-3.5 px-4 sm:px-7 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+          <span>© 2025 Sistema de Gestión de Docentes. Todos los derechos reservados.</span>
+          <div class="flex items-center gap-2 font-bold text-navy-900">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-blue"></i>
+            <span>Educación de calidad, gestión eficiente</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL REUTILIZABLE (RECUPERACIÓN, SOPORTE, DETALLES Y EDICIÓN)        -->
+  <!-- ===================================================================== -->
+  <div id="app-modal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-blue-100 animate-fade-in">
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i id="modal-icon" data-lucide="info" class="w-5 h-5 text-sky-300"></i>
+          <h3 id="modal-title" class="font-bold text-base">Detalle</h3>
+        </div>
+        <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-white/10 text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 text-sm text-slate-700 max-h-[78vh] overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- WIDGET FLOTANTE: ASISTENTE VIRTUAL IA 24/7                            -->
+  <!-- ===================================================================== -->
+  <div id="ai-chat-widget" class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+    <!-- Ventana del Chat -->
+    <div id="ai-chat-window" class="hidden mb-3 w-[92vw] sm:w-[390px] bg-white rounded-3xl shadow-2xl border border-blue-200 overflow-hidden flex flex-col animate-fade-in" style="max-height: 540px;">
+      <!-- Header del Asistente IA -->
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-brand-blue text-white px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="relative w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-5 h-5 text-sky-300"></i>
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-navy-900"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h3 id="ai-assistant-name" class="font-extrabold text-sm leading-tight">Asistente IA</h3>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[9px] font-bold uppercase tracking-wider">24/7</span>
+            </div>
+            <p class="text-[11px] text-sky-200 leading-tight mt-0.5">Asistente Virtual IA • En línea ahora</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleAiChat()" class="p-1.5 rounded-xl hover:bg-white/15 text-white transition cursor-pointer" title="Minimizar chat">
+          <i data-lucide="chevron-down" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Historial de Mensajes -->
+      <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3 bg-slate-50/80 text-xs" style="min-height: 250px; max-height: 320px;">
+        <!-- Se llena dinámicamente al iniciar -->
+      </div>
+
+      <!-- Opciones Rápidas Siempre Disponibles -->
+      <div class="px-3.5 py-2.5 bg-brand-soft border-t border-blue-100">
+        <p class="text-[10px] font-bold text-navy-900 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3 h-3 text-brand-blue"></i>
+          Opciones rápidas de ayuda:
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="handleAiQuickOption('recuperar')" class="px-2.5 py-1 rounded-full bg-white hover:bg-brand-blue hover:text-white border border-blue-200 text-navy-900 font-semibold text-[11px] transition cursor-pointer">
+            🔑 Recuperar tu cuenta
+          </button>
+          <button type="button" onclick="handleAiQuickOption('registrar')" class="px-2.5 py-1 rounded-full bg-white hover:bg-brand-blue hover:text-white border border-blue-200 text-navy-900 font-semibold text-[11px] transition cursor-pointer">
+            📝 Cómo registrarse
+          </button>
+          <button type="button" onclick="handleAiQuickOption('password')" class="px-2.5 py-1 rounded-full bg-white hover:bg-brand-blue hover:text-white border border-blue-200 text-navy-900 font-semibold text-[11px] transition cursor-pointer">
+            🔒 Cambiar contraseña
+          </button>
+          <button type="button" onclick="handleAiQuickOption('datos')" class="px-2.5 py-1 rounded-full bg-white hover:bg-brand-blue hover:text-white border border-blue-200 text-navy-900 font-semibold text-[11px] transition cursor-pointer">
+            🪪 Actualizar mis datos
+          </button>
+          <button type="button" onclick="handleAiQuickOption('humano')" class="px-2.5 py-1 rounded-full bg-navy-900 hover:bg-emerald-600 text-white border border-navy-900 font-bold text-[11px] transition cursor-pointer flex items-center gap-1">
+            🎧 Contactar con una persona real
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario para Escribir Consulta Libre -->
+      <form onsubmit="handleAiUserMessageSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input id="ai-chat-input" type="text" autocomplete="off" placeholder="Escribe tu duda aquí..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20" />
+        <button type="submit" class="p-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white shadow-sm transition cursor-pointer shrink-0" title="Enviar mensaje">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Botón Burbuja Flotante -->
+    <button id="ai-chat-launcher" type="button" onclick="toggleAiChat()" class="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-navy-900 to-brand-blue hover:from-brand-blue hover:to-navy-900 text-white shadow-xl shadow-navy-900/30 border border-white/20 transition-all cursor-pointer">
+      <div class="relative">
+        <i data-lucide="bot" class="w-5 h-5 text-sky-200"></i>
+        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      </div>
+      <div class="text-left">
+        <span id="ai-launcher-label" class="block text-xs font-extrabold leading-none">Asistente IA 24/7</span>
+        <span class="block text-[10px] text-sky-200 leading-tight mt-0.5">¿Necesitas ayuda?</span>
+      </div>
+    </button>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN, PERSISTENCIA, TOKENS 2FA Y VISTAS               -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEYS = {
+      USERS: 'gd_users_v5',
+      LEGAJOS: 'gd_legajos_v5',
+      EVALUACIONES: 'gd_evaluaciones_v5',
+      ENCUESTAS: 'gd_encuestas_v5',
+      SUPERVISIONES: 'gd_supervisiones_v5',
+      ACTIVE_SESSION: 'gd_active_session_v5'
+    };
+
+    // Genera 10 tokens únicos de un solo uso por usuario
+    function generateSingleUseTokens(count = 10) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const tokens = [];
+      for (let i = 0; i < count; i++) {
+        let code = '';
+        for (let j = 0; j < 6; j++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        tokens.push({
+          id: 'tok-' + i + '-' + Math.random().toString(36).slice(2, 6),
+          code: `TKN-${code}`,
+          used: false,
+          usedAt: null
+        });
+      }
+      return tokens;
+    }
+
+    const DEFAULT_USERS = [
+      {
+        id: 'u-admin-1',
+        nombres: 'Admin',
+        apellidos: 'Principal',
+        fullName: 'Admin Principal',
+        email: 'admin@colegio.edu',
+        password: '12345678',
+        role: 'admin',
+        dni: '10000001',
+        telefono: '987654321',
+        direccion: 'Av. Educación 100, Lima',
+        curso: 'Dirección Académica',
+        gradoAcademico: 'Magíster en Gestión Educativa',
+        legajo: 'ADM-01',
+        oneTimeTokens: [
+          { id: 't-a1', code: 'TKN-ADM101', used: false, usedAt: null },
+          { id: 't-a2', code: 'TKN-ADM102', used: false, usedAt: null },
+          { id: 't-a3', code: 'TKN-ADM103', used: false, usedAt: null },
+          { id: 't-a4', code: 'TKN-ADM104', used: false, usedAt: null },
+          { id: 't-a5', code: 'TKN-ADM105', used: false, usedAt: null },
+          { id: 't-a6', code: 'TKN-ADM106', used: false, usedAt: null },
+          { id: 't-a7', code: 'TKN-ADM107', used: false, usedAt: null },
+          { id: 't-a8', code: 'TKN-ADM108', used: false, usedAt: null },
+          { id: 't-a9', code: 'TKN-ADM109', used: false, usedAt: null },
+          { id: 't-a10', code: 'TKN-ADM110', used: false, usedAt: null }
+        ]
+      },
+      {
+        id: 'u-doc-1',
+        nombres: 'María',
+        apellidos: 'López',
+        fullName: 'Prof. María López',
+        email: 'maria.lopez@colegio.edu',
+        password: '12345678',
+        role: 'docente',
+        dni: '41892345',
+        telefono: '912345678',
+        direccion: 'Jr. Los Maestros 245, Lima',
+        curso: 'Matemáticas',
+        gradoAcademico: 'Licenciada en Educación',
+        legajo: '0006',
+        oneTimeTokens: [
+          { id: 't-d1', code: 'TKN-DOC201', used: false, usedAt: null },
+          { id: 't-d2', code: 'TKN-DOC202', used: false, usedAt: null },
+          { id: 't-d3', code: 'TKN-DOC203', used: false, usedAt: null },
+          { id: 't-d4', code: 'TKN-DOC204', used: false, usedAt: null },
+          { id: 't-d5', code: 'TKN-DOC205', used: false, usedAt: null },
+          { id: 't-d6', code: 'TKN-DOC206', used: false, usedAt: null },
+          { id: 't-d7', code: 'TKN-DOC207', used: false, usedAt: null },
+          { id: 't-d8', code: 'TKN-DOC208', used: false, usedAt: null },
+          { id: 't-d9', code: 'TKN-DOC209', used: false, usedAt: null },
+          { id: 't-d10', code: 'TKN-DOC210', used: false, usedAt: null }
+        ]
+      }
+    ];
+
+    const DEFAULT_LEGAJOS = [
+      { legajo: '0001', dni: '12345678', apellidos: 'García Pérez', nombres: 'Juan', correo: 'juan.garcia@colegio.edu', telefono: '991122334', direccion: 'Av. Los Olivos 120', gradoAcademico: 'Licenciado en Matemáticas', curso: 'Matemáticas', estado: 'Activo' },
+      { legajo: '0002', dni: '87654321', apellidos: 'López Díaz', nombres: 'Ana María', correo: 'ana.lopez@escuela.net', telefono: '992233445', direccion: 'Calle Historia 45', gradoAcademico: 'Magíster en Historia', curso: 'Historia', estado: 'Inactivo' },
+      { legajo: '0003', dni: '23456789', apellidos: 'Rodríguez', nombres: 'Luis', correo: 'l.rodriguez@liceo.com', telefono: '993344556', direccion: 'Jr. Ciencias 89', gradoAcademico: 'Ingeniero Físico', curso: 'Física', estado: 'Activo' },
+      { legajo: '0004', dni: '98765432', apellidos: 'Fernández', nombres: 'Sofía', correo: 's.fernandez@universidad.org', telefono: '994455667', direccion: 'Av. Universitaria 500', gradoAcademico: 'Química Farmacéutica', curso: 'Química', estado: 'En proceso' },
+      { legajo: '0005', dni: '34567890', apellidos: 'Martínez', nombres: 'Carlos', correo: 'c.martinez@tecnico.edu', telefono: '995566778', direccion: 'Psj. Tecnología 12', gradoAcademico: 'Ingeniero de Sistemas', curso: 'Informática', estado: 'Activo' },
+      { legajo: '0006', dni: '41892345', apellidos: 'López', nombres: 'María', correo: 'maria.lopez@colegio.edu', telefono: '912345678', direccion: 'Jr. Los Maestros 245, Lima', gradoAcademico: 'Licenciada en Educación', curso: 'Matemáticas', estado: 'Activo' }
+    ];
+
+    const DEFAULT_EVALUACIONES = [
+      { id: 1, docente: 'Prof. María López', correo: 'maria.lopez@colegio.edu', curso: 'Matemáticas', semestre: '2025-I', fechaLimite: '30/06/2025', estado: 'Pendiente', puntaje: '18.5 / 20', observaciones: 'Excelente dominio de aula y recursos didácticos.' },
+      { id: 2, docente: 'Carlos Rojas', correo: 'carlos.rojas@colegio.edu', curso: 'Lenguaje', semestre: '2025-I', fechaLimite: '28/06/2025', estado: 'Pendiente', puntaje: '17.0 / 20', observaciones: 'Buena participación estudiantil en talleres.' },
+      { id: 3, docente: 'Ana Torres', correo: 'ana.torres@colegio.edu', curso: 'Ciencias', semestre: '2025-I', fechaLimite: '25/06/2025', estado: 'Pendiente', puntaje: '19.0 / 20', observaciones: 'Implementación destacada de laboratorio.' }
+    ];
+
+    const DEFAULT_ENCUESTAS = [
+      { id: 101, docente: 'Prof. María López', correo: 'maria.lopez@colegio.edu', curso: 'Matemáticas', semestre: '2025-I', fechaRespuesta: '12/06/2025', resultado: 'Enviado', satisfaccion: '96%' },
+      { id: 102, docente: 'Carlos Rojas', correo: 'carlos.rojas@colegio.edu', curso: 'Lenguaje', semestre: '2025-I', fechaRespuesta: '10/06/2025', resultado: 'Enviado', satisfaccion: '92%' },
+      { id: 103, docente: 'Ana Torres', correo: 'ana.torres@colegio.edu', curso: 'Ciencias', semestre: '2025-I', fechaRespuesta: '25/06/2025', resultado: 'Enviado', satisfaccion: '95%' }
+    ];
+
+    const DEFAULT_SUPERVISIONES = [
+      { id: 1, fecha: '18/10/2025', supervisor: 'Admin Principal', supervisado: 'Prof. María López', correoSupervisado: 'maria.lopez@colegio.edu', proyecto: 'Innovación Pedagógica 2025', tipo: 'check', estado: 'Aprobado', observaciones: 'Cumplimiento integral de la planificación curricular.', recomendaciones: 'Continuar con el uso de rúbricas digitales.' },
+      { id: 2, fecha: '15/10/2025', supervisor: 'Admin Principal', supervisado: 'Carlos Martínez', correoSupervisado: 'c.martinez@tecnico.edu', proyecto: 'Evaluación por Competencias', tipo: 'doc', estado: 'Pendiente', observaciones: 'En revisión de evidencias del segundo bimestre.', recomendaciones: 'Adjuntar actas de retroalimentación.' },
+      { id: 3, fecha: '10/10/2025', supervisor: 'Admin Principal', supervisado: 'Juan García Pérez', correoSupervisado: 'juan.garcia@colegio.edu', proyecto: 'Innovación Pedagógica 2025', tipo: 'check', estado: 'Aprobado', observaciones: 'Excelente dinámica grupal y puntualidad.', recomendaciones: 'Compartir buenas prácticas en jornada docente.' }
+    ];
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function normalizeUserObject(u) {
+      if (!u.nombres || !u.apellidos) {
+        const clean = (u.fullName || 'Usuario').replace(/^Prof\.\s*/i, '').trim();
+        const parts = clean.split(' ');
+        u.nombres = u.nombres || parts[0] || 'Usuario';
+        u.apellidos = u.apellidos || parts.slice(1).join(' ') || 'Institucional';
+      }
+      u.telefono = u.telefono || '';
+      u.direccion = u.direccion || '';
+      u.gradoAcademico = u.gradoAcademico || (u.role === 'admin' ? 'Magíster en Gestión Educativa' : 'Licenciado en Educación');
+      if (!Array.isArray(u.oneTimeTokens) || u.oneTimeTokens.length === 0) {
+        u.oneTimeTokens = generateSingleUseTokens(10);
+      }
+      return u;
+    }
+
+    const state = {
+      currentUser: null,
+      activeView: 'inicio',
+      openMenus: {
+        'menu-gestion': true,
+        'menu-seguimiento': true,
+        'menu-reportes': true,
+        'menu-doc-academico': true,
+        'menu-doc-expediente': true
+      },
+      users: loadFromStorage(STORAGE_KEYS.USERS, DEFAULT_USERS).map(normalizeUserObject),
+      legajos: loadFromStorage(STORAGE_KEYS.LEGAJOS, DEFAULT_LEGAJOS),
+      evaluaciones: loadFromStorage(STORAGE_KEYS.EVALUACIONES, DEFAULT_EVALUACIONES),
+      encuestas: loadFromStorage(STORAGE_KEYS.ENCUESTAS, DEFAULT_ENCUESTAS),
+      supervisiones: loadFromStorage(STORAGE_KEYS.SUPERVISIONES, DEFAULT_SUPERVISIONES),
+      selectedSupervisionId: 1
+    };
+
+    // Garantiza que la cuenta default de Administrador siempre exista en el sistema
+    if (!state.users.some(u => u.email.toLowerCase() === 'admin@colegio.edu')) {
+      state.users.unshift(normalizeUserObject(JSON.parse(JSON.stringify(DEFAULT_USERS[0]))));
+    }
+
+    function saveAllData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
+        localStorage.setItem(STORAGE_KEYS.LEGAJOS, JSON.stringify(state.legajos));
+        localStorage.setItem(STORAGE_KEYS.EVALUACIONES, JSON.stringify(state.evaluaciones));
+        localStorage.setItem(STORAGE_KEYS.ENCUESTAS, JSON.stringify(state.encuestas));
+        localStorage.setItem(STORAGE_KEYS.SUPERVISIONES, JSON.stringify(state.supervisiones));
+      } catch (e) {
+        console.error('Error guardando datos en localStorage', e);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // RECUPERACIÓN DE CUENTA REALISTA (CORREO, CELULAR O DNI EN VARIOS PASOS)
+    // -------------------------------------------------------------------------
+    const recoveryState = {
+      method: 'email',
+      step: 1,
+      targetUser: null,
+      generatedCode: '',
+      timerInterval: null,
+      secondsLeft: 60
+    };
+
+    function openRecoverAccountModal() {
+      if (recoveryState.timerInterval) clearInterval(recoveryState.timerInterval);
+      recoveryState.method = 'email';
+      recoveryState.step = 1;
+      recoveryState.targetUser = null;
+      recoveryState.generatedCode = '';
+
+      openModal('Recuperación Segura de Cuenta', 'shield-check', `
+        <div class="space-y-4">
+          <!-- Indicador de pasos -->
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-[11px] font-bold">
+            <div id="rec-step-badge-1" class="flex items-center gap-1.5 text-brand-blue">
+              <span class="w-5 h-5 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px]">1</span>
+              <span>Identificación</span>
+            </div>
+            <div class="h-0.5 flex-1 mx-2 bg-slate-200"></div>
+            <div id="rec-step-badge-2" class="flex items-center gap-1.5 text-slate-400">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">2</span>
+              <span>Verificación</span>
+            </div>
+            <div class="h-0.5 flex-1 mx-2 bg-slate-200"></div>
+            <div id="rec-step-badge-3" class="flex items-center gap-1.5 text-slate-400">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">3</span>
+              <span>Nueva Clave</span>
+            </div>
+          </div>
+
+          <!-- Selector de Canal de Recuperación -->
+          <div id="rec-channel-selector" class="grid grid-cols-3 gap-2">
+            <button type="button" id="rec-tab-email" onclick="switchRecoveryMethod('email')" class="py-2.5 px-2.5 rounded-xl bg-brand-blue text-white font-bold text-xs flex flex-col items-center gap-1 shadow-xs transition cursor-pointer">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+              <span>Correo Personal</span>
+            </button>
+            <button type="button" id="rec-tab-celular" onclick="switchRecoveryMethod('celular')" class="py-2.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs flex flex-col items-center gap-1 transition cursor-pointer">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span>N° Celular (SMS)</span>
+            </button>
+            <button type="button" id="rec-tab-dni" onclick="switchRecoveryMethod('dni')" class="py-2.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs flex flex-col items-center gap-1 transition cursor-pointer">
+              <i data-lucide="id-card" class="w-4 h-4"></i>
+              <span>Validación DNI</span>
+            </button>
+          </div>
+
+          <!-- Contenedor Dinámico del Flujo de Recuperación -->
+          <div id="rec-dynamic-step-container"></div>
+        </div>
+      `);
+
+      renderRecoveryStep();
+    }
+
+    function switchRecoveryMethod(method) {
+      if (recoveryState.timerInterval) clearInterval(recoveryState.timerInterval);
+      recoveryState.method = method;
+      recoveryState.step = 1;
+      recoveryState.targetUser = null;
+      recoveryState.generatedCode = '';
+
+      ['email', 'celular', 'dni'].forEach(t => {
+        const btn = document.getElementById(`rec-tab-${t}`);
+        if (btn) {
+          btn.className = t === method
+            ? 'py-2.5 px-2.5 rounded-xl bg-brand-blue text-white font-bold text-xs flex flex-col items-center gap-1 shadow-xs transition cursor-pointer'
+            : 'py-2.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs flex flex-col items-center gap-1 transition cursor-pointer';
+        }
+      });
+
+      renderRecoveryStep();
+    }
+
+    function updateRecoveryStepperUI() {
+      [1, 2, 3].forEach(num => {
+        const badge = document.getElementById(`rec-step-badge-${num}`);
+        if (!badge) return;
+        const circle = badge.querySelector('span:first-child');
+        if (num < recoveryState.step) {
+          badge.className = 'flex items-center gap-1.5 text-emerald-600';
+          circle.className = 'w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]';
+          circle.textContent = '✓';
+        } else if (num === recoveryState.step) {
+          badge.className = 'flex items-center gap-1.5 text-brand-blue';
+          circle.className = 'w-5 h-5 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px]';
+          circle.textContent = String(num);
+        } else {
+          badge.className = 'flex items-center gap-1.5 text-slate-400';
+          circle.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]';
+          circle.textContent = String(num);
+        }
+      });
+    }
+
+    function renderRecoveryStep() {
+      updateRecoveryStepperUI();
+      const container = document.getElementById('rec-dynamic-step-container');
+      if (!container) return;
+
+      const m = recoveryState.method;
+
+      // PASO 1: BÚSQUEDA Y ENVÍO DE DESAFÍO DE SEGURIDAD
+      if (recoveryState.step === 1) {
+        let label = 'Correo personal registrado en el sistema *';
+        let placeholder = 'Ej. maria.lopez@colegio.edu';
+        let helper = 'Enviaremos un código de seguridad de 6 dígitos a tu bandeja de correo.';
+        let btnText = 'Enviar Código al Correo';
+
+        if (m === 'celular') {
+          label = 'Número de celular registrado (9 dígitos) *';
+          placeholder = 'Ej. 912345678';
+          helper = 'Recibirás un mensaje SMS con un código temporal válido por 60 segundos.';
+          btnText = 'Enviar Código SMS';
+        } else if (m === 'dni') {
+          label = 'Documento Nacional de Identidad - DNI (8 dígitos) *';
+          placeholder = 'Ej. 41892345';
+          helper = 'Se iniciará una validación de identidad institucional con tus datos registrados.';
+          btnText = 'Continuar Validación de Identidad';
+        }
+
+        container.innerHTML = `
+          <form onsubmit="handleRecoveryStep1(event)" class="space-y-3 animate-fade-in">
+            <div class="p-3 rounded-xl bg-brand-soft border border-blue-100 text-xs text-slate-600 flex items-start gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-brand-blue shrink-0 mt-0.5"></i>
+              <span>${helper}</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">${label}</label>
+              <input id="rec-step1-input" type="text" required placeholder="${placeholder}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+            </div>
+
+            <div id="rec-step1-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+            <button type="submit" id="rec-step1-btn" class="w-full py-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>${btnText}</span>
+            </button>
+          </form>
+        `;
+      }
+
+      // PASO 2: VERIFICACIÓN REALISTA SEGÚN EL CANAL ELEGIDO
+      else if (recoveryState.step === 2) {
+        const u = recoveryState.targetUser;
+        const maskedEmail = u.email.replace(/(.{2})(.*)(@.*)/, (_, a, b, c) => a + '*'.repeat(Math.max(3, b.length)) + c);
+        const maskedPhone = u.telefono ? u.telefono.replace(/(\d{3})\d{3}(\d{3})/, '$1 *** $2') : '*** *** ***';
+
+        if (m === 'email') {
+          container.innerHTML = `
+            <form onsubmit="handleRecoveryStep2(event)" class="space-y-3 animate-fade-in">
+              <!-- Simulación visual de bandeja de correo recibida -->
+              <div class="rounded-2xl border border-blue-200 bg-slate-900 text-white p-3.5 text-xs space-y-2 shadow-inner">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                  <span class="flex items-center gap-1.5 font-bold text-sky-300">
+                    <i data-lucide="inbox" class="w-4 h-4"></i>
+                    Simulador Bandeja de Entrada (${maskedEmail})
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Nuevo correo</span>
+                </div>
+                <p class="text-[11px] text-slate-300">
+                  <strong>Asunto:</strong> Código de recuperación - Gestión Docente<br>
+                  Hola <strong>${u.nombres}</strong>, tu código de verificación de 6 dígitos es:
+                </p>
+                <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2">
+                  <span class="font-mono font-extrabold text-base tracking-[0.25em] text-amber-300">${recoveryState.generatedCode}</span>
+                  <button type="button" onclick="document.getElementById('rec-otp-verify-input').value='${recoveryState.generatedCode}'" class="px-2.5 py-1 rounded-lg bg-brand-blue hover:bg-brand-hover text-white text-[10px] font-bold cursor-pointer">
+                    Autocompletar código
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Ingresa el código de 6 dígitos enviado a tu correo *</label>
+                <input id="rec-otp-verify-input" type="text" required maxlength="6" placeholder="000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center font-mono font-extrabold text-base tracking-[0.3em] focus:outline-none focus:border-brand-blue" />
+              </div>
+
+              <div id="rec-step2-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+              <div class="flex gap-2">
+                <button type="button" onclick="recoveryState.step=1; renderRecoveryStep();" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">Atrás</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  Verificar Código de Correo
+                </button>
+              </div>
+            </form>
+          `;
+        } else if (m === 'celular') {
+          startRecoveryCountdown();
+          container.innerHTML = `
+            <form onsubmit="handleRecoveryStep2(event)" class="space-y-3 animate-fade-in">
+              <!-- Simulación de notificación SMS en teléfono -->
+              <div class="rounded-2xl border border-emerald-200 bg-emerald-950 text-white p-3.5 text-xs space-y-2 shadow-inner">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                  <span class="flex items-center gap-1.5 font-bold text-emerald-300">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    SMS Recibido en ${maskedPhone}
+                  </span>
+                  <span id="rec-sms-timer" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">00:60</span>
+                </div>
+                <p class="text-[11px] text-emerald-100">
+                  <strong>GESTION DOCENTE:</strong> Nunca compartas este codigo. Tu clave temporal SMS es:
+                </p>
+                <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2">
+                  <span class="font-mono font-extrabold text-base tracking-[0.25em] text-emerald-300">${recoveryState.generatedCode}</span>
+                  <button type="button" onclick="document.getElementById('rec-otp-verify-input').value='${recoveryState.generatedCode}'" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer">
+                    Usar código SMS
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Ingresa el código SMS de 6 dígitos *</label>
+                <input id="rec-otp-verify-input" type="text" required maxlength="6" placeholder="000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center font-mono font-extrabold text-base tracking-[0.3em] focus:outline-none focus:border-brand-blue" />
+              </div>
+
+              <div id="rec-step2-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+              <div class="flex gap-2">
+                <button type="button" onclick="resendRecoveryCode()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-navy-900 font-bold text-xs hover:bg-slate-50 cursor-pointer">Reenviar SMS</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="smartphone" class="w-4 h-4"></i>
+                  Validar Código SMS
+                </button>
+              </div>
+            </form>
+          `;
+        } else if (m === 'dni') {
+          container.innerHTML = `
+            <form onsubmit="handleRecoveryStep2Dni(event)" class="space-y-3 animate-fade-in">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+                <div class="font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="fingerprint" class="w-4 h-4 text-amber-600"></i>
+                  <span>Verificación de Identidad RENIEC / Legajo (DNI ${u.dni})</span>
+                </div>
+                <p class="text-[11px]">Por seguridad, confirma los siguientes datos asociados a tu legajo institucional antes de restablecer la clave:</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">1. Confirma tus Apellidos registrados *</label>
+                <input id="rec-dni-apellidos" type="text" required placeholder="Ingresa tus apellidos exactos" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">2. Confirma los últimos 4 dígitos de tu celular registrado *</label>
+                <input id="rec-dni-phone4" type="text" required maxlength="4" minlength="4" pattern="[0-9]{4}" placeholder="Ej. 5678" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-brand-blue" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">3. Código de seguridad en pantalla: <span class="px-2 py-0.5 rounded bg-navy-900 text-white font-mono tracking-widest">${recoveryState.generatedCode}</span></label>
+                <input id="rec-dni-captcha" type="text" required maxlength="6" placeholder="Escribe el código mostrado arriba" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase focus:outline-none focus:border-brand-blue" />
+              </div>
+
+              <div id="rec-step2-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+              <div class="flex gap-2">
+                <button type="button" onclick="recoveryState.step=1; renderRecoveryStep();" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">Atrás</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-brand-blue text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="user-check" class="w-4 h-4"></i>
+                  Confirmar Identidad
+                </button>
+              </div>
+            </form>
+          `;
+        }
+      }
+
+      // PASO 3: ESTABLECER NUEVA CONTRASEÑA DE 8+ DÍGITOS
+      else if (recoveryState.step === 3) {
+        const u = recoveryState.targetUser;
+        container.innerHTML = `
+          <form onsubmit="handleRecoveryStep3(event)" class="space-y-3 animate-fade-in">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>Identidad verificada para <strong>${u.fullName}</strong> (${u.email}).</span>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-navy-900">Nueva Contraseña (mínimo 8 dígitos) *</label>
+                <span id="rec-newpass-counter" class="text-[11px] font-semibold text-slate-500">0 / 8 caracteres</span>
+              </div>
+              <input id="rec-new-pass" type="password" required minlength="8" oninput="updatePasswordStrengthCounter(this.value, 'rec-newpass-counter')" placeholder="Crea una contraseña segura de 8+ dígitos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">Confirmar Nueva Contraseña *</label>
+              <input id="rec-confirm-pass" type="password" required minlength="8" placeholder="Repite tu nueva contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+            </div>
+
+            <div id="rec-step3-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              Guardar Nueva Contraseña e Ir a Login
+            </button>
+          </form>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function generateSixDigitCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function startRecoveryCountdown() {
+      if (recoveryState.timerInterval) clearInterval(recoveryState.timerInterval);
+      recoveryState.secondsLeft = 60;
+      recoveryState.timerInterval = setInterval(() => {
+        recoveryState.secondsLeft--;
+        const timerEl = document.getElementById('rec-sms-timer');
+        if (!timerEl) {
+          clearInterval(recoveryState.timerInterval);
+          return;
+        }
+        if (recoveryState.secondsLeft <= 0) {
+          clearInterval(recoveryState.timerInterval);
+          timerEl.textContent = 'EXPIRADO';
+          recoveryState.generatedCode = 'EXPIRED';
+        } else {
+          timerEl.textContent = `00:${String(recoveryState.secondsLeft).padStart(2, '0')}`;
+        }
+      }, 1000);
+    }
+
+    function resendRecoveryCode() {
+      recoveryState.generatedCode = generateSixDigitCode();
+      renderRecoveryStep();
+      showToast('Se ha enviado un nuevo código SMS de verificación.', 'info');
+    }
+
+    function handleRecoveryStep1(e) {
+      e.preventDefault();
+      const val = document.getElementById('rec-step1-input').value.trim().toLowerCase();
+      const errorEl = document.getElementById('rec-step1-error');
+      const btn = document.getElementById('rec-step1-btn');
+      errorEl.classList.add('hidden');
+
+      let foundUser = null;
+      if (recoveryState.method === 'email') foundUser = state.users.find(u => u.email.toLowerCase() === val);
+      else if (recoveryState.method === 'celular') foundUser = state.users.find(u => (u.telefono || '').trim() === val);
+      else if (recoveryState.method === 'dni') foundUser = state.users.find(u => (u.dni || '').trim() === val);
+
+      if (!foundUser) {
+        errorEl.textContent = 'No se encontró ninguna cuenta registrada con ese dato. Verifica e intenta nuevamente.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (recoveryState.method === 'celular' && (!foundUser.telefono || foundUser.telefono.length < 9)) {
+        errorEl.textContent = 'Esta cuenta no tiene un número de celular válido vinculado.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // Simula latencia de envío de correo/SMS/consulta RENIEC
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">Procesando solicitud segura...</span>`;
+
+      setTimeout(() => {
+        recoveryState.targetUser = foundUser;
+        recoveryState.generatedCode = generateSixDigitCode();
+        recoveryState.step = 2;
+        renderRecoveryStep();
+      }, 750);
+    }
+
+    function handleRecoveryStep2(e) {
+      e.preventDefault();
+      const entered = document.getElementById('rec-otp-verify-input').value.trim();
+      const errorEl = document.getElementById('rec-step2-error');
+      errorEl.classList.add('hidden');
+
+      if (recoveryState.generatedCode === 'EXPIRED') {
+        errorEl.textContent = 'El código SMS ha expirado. Pulsa "Reenviar SMS" para generar uno nuevo.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (entered !== recoveryState.generatedCode) {
+        errorEl.textContent = 'El código ingresado es incorrecto. Verifica los 6 dígitos enviados.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (recoveryState.timerInterval) clearInterval(recoveryState.timerInterval);
+      recoveryState.step = 3;
+      renderRecoveryStep();
+    }
+
+    function handleRecoveryStep2Dni(e) {
+      e.preventDefault();
+      const u = recoveryState.targetUser;
+      const apeInput = document.getElementById('rec-dni-apellidos').value.trim().toLowerCase();
+      const phone4Input = document.getElementById('rec-dni-phone4').value.trim();
+      const captchaInput = document.getElementById('rec-dni-captcha').value.trim();
+      const errorEl = document.getElementById('rec-step2-error');
+      errorEl.classList.add('hidden');
+
+      const expectedApe = (u.apellidos || '').trim().toLowerCase();
+      const expectedPhone4 = (u.telefono || '').slice(-4);
+
+      if (apeInput !== expectedApe) {
+        errorEl.textContent = 'Los apellidos ingresados no coinciden con los registrados en el legajo del DNI.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (expectedPhone4 && phone4Input !== expectedPhone4) {
+        errorEl.textContent = 'Los últimos 4 dígitos del celular no coinciden con el registro de seguridad.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (captchaInput !== recoveryState.generatedCode) {
+        errorEl.textContent = 'El código de verificación en pantalla no coincide.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      recoveryState.step = 3;
+      renderRecoveryStep();
+    }
+
+    function handleRecoveryStep3(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('rec-new-pass').value;
+      const confirmPass = document.getElementById('rec-confirm-pass').value;
+      const errorEl = document.getElementById('rec-step3-error');
+      errorEl.classList.add('hidden');
+
+      if (newPass.length < 8) {
+        errorEl.textContent = 'La nueva contraseña debe tener al menos 8 dígitos o caracteres.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        errorEl.textContent = 'Las contraseñas ingresadas no coinciden.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const u = recoveryState.targetUser;
+      u.password = newPass;
+      saveAllData();
+
+      closeModal();
+      document.getElementById('login-user').value = u.email;
+      showToast(`Contraseña actualizada con éxito para ${u.fullName}. Ya puedes iniciar sesión.`, 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAiAssistant();
+      try {
+        const savedSession = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          const freshUser = state.users.find(u => u.id === parsed.id || u.email === parsed.email);
+          if (freshUser) enterDashboardWithUser(freshUser, false);
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function switchAuthTab(tab) {
+      const loginWrapper = document.getElementById('login-form-wrapper');
+      const regWrapper = document.getElementById('register-form-wrapper');
+      const tabLoginBtn = document.getElementById('tab-login-btn');
+      const tabRegBtn = document.getElementById('tab-register-btn');
+      const bottomBtn = document.getElementById('toggle-auth-bottom-btn');
+
+      if (tab === 'login') {
+        loginWrapper.classList.remove('hidden');
+        regWrapper.classList.add('hidden');
+        tabLoginBtn.className = 'py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-brand-blue text-white shadow-sm cursor-pointer';
+        tabRegBtn.className = 'py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all text-navy-900 hover:bg-white/70 cursor-pointer';
+        bottomBtn.setAttribute('onclick', "switchAuthTab('register')");
+        bottomBtn.innerHTML = `<i data-lucide="user-plus" class="w-4 h-4"></i><span>¿No tienes cuenta? Crear Cuenta Nueva</span>`;
+      } else {
+        loginWrapper.classList.add('hidden');
+        regWrapper.classList.remove('hidden');
+        tabRegBtn.className = 'py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-brand-blue text-white shadow-sm cursor-pointer';
+        tabLoginBtn.className = 'py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all text-navy-900 hover:bg-white/70 cursor-pointer';
+        bottomBtn.setAttribute('onclick', "switchAuthTab('login')");
+        bottomBtn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>¿Ya tienes cuenta? Iniciar Sesión</span>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleRegisterExtraFields() {
+      const role = document.querySelector('input[name="reg-role"]:checked')?.value;
+      const extra = document.getElementById('reg-docente-extra');
+      if (extra) extra.style.display = role === 'admin' ? 'none' : 'block';
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${isPass ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updatePasswordStrengthCounter(val, counterId) {
+      const el = document.getElementById(counterId);
+      if (!el) return;
+      const len = val.length;
+      if (len >= 8) {
+        el.textContent = `${len} / 8 caracteres (Válida)`;
+        el.className = 'text-[11px] font-bold text-emerald-600';
+      } else {
+        el.textContent = `${len} / 8 caracteres mínimo`;
+        el.className = 'text-[11px] font-semibold text-amber-600';
+      }
+    }
+
+    function toggleLoginOtpField() {
+      const checked = document.getElementById('login-use-otp')?.checked;
+      const container = document.getElementById('login-otp-container');
+      const input = document.getElementById('login-otp-code');
+      if (!container) return;
+      if (checked) {
+        container.classList.remove('hidden');
+        if (input) input.required = true;
+      } else {
+        container.classList.add('hidden');
+        if (input) {
+          input.required = false;
+          input.value = '';
+        }
+      }
+    }
+
+    function quickEnterBaseRole(role) {
+      const user = state.users.find(u => u.role === role) || state.users[0];
+      if (!user) return;
+      enterDashboardWithUser(user);
+      showToast(`Acceso rápido como ${user.fullName}`, 'success');
+    }
+
+    // CREAR CUENTA
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('register-error-box');
+      const errorText = document.getElementById('register-error-text');
+      errorBox.classList.add('hidden');
+
+      const role = document.querySelector('input[name="reg-role"]:checked')?.value || 'docente';
+      const nombres = document.getElementById('reg-nombres').value.trim();
+      const apellidos = document.getElementById('reg-apellidos').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const dni = document.getElementById('reg-dni').value.trim();
+      const telefono = document.getElementById('reg-telefono').value.trim();
+      const curso = document.getElementById('reg-curso').value.trim() || (role === 'admin' ? 'Gestión Institucional' : 'General');
+      const password = document.getElementById('reg-password').value;
+
+      if (password.length < 8) {
+        errorText.textContent = 'La contraseña debe tener al menos 8 dígitos o caracteres.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (state.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        errorText.textContent = 'Ya existe una cuenta registrada con ese correo o usuario.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const nextNum = String(state.legajos.length + 1).padStart(4, '0');
+      const legajoCode = role === 'docente' ? nextNum : `ADM-${String(state.users.length + 1).padStart(2, '0')}`;
+      const displayFullName = role === 'docente' ? `Prof. ${nombres} ${apellidos}` : `${nombres} ${apellidos}`;
+
+      const newUser = {
+        id: 'u-' + Date.now(),
+        nombres,
+        apellidos,
+        fullName: displayFullName,
+        email,
+        password,
+        role,
+        dni,
+        telefono,
+        direccion: '',
+        curso,
+        gradoAcademico: role === 'admin' ? 'Magíster en Gestión Educativa' : 'Licenciado(a) en Educación',
+        legajo: legajoCode,
+        oneTimeTokens: generateSingleUseTokens(10)
+      };
+
+      state.users.push(newUser);
+
+      if (role === 'docente') {
+        state.legajos.push({
+          legajo: legajoCode,
+          dni,
+          apellidos,
+          nombres,
+          correo: email,
+          telefono,
+          direccion: '',
+          gradoAcademico: newUser.gradoAcademico,
+          curso,
+          estado: 'Activo'
+        });
+
+        state.evaluaciones.push({
+          id: Date.now() + 1,
+          docente: displayFullName,
+          correo: email,
+          curso,
+          semestre: '2025-I',
+          fechaLimite: '30/06/2025',
+          estado: 'Pendiente',
+          puntaje: '18.0 / 20',
+          observaciones: 'Docente recién incorporado al sistema.'
+        });
+      }
+
+      saveAllData();
+      enterDashboardWithUser(newUser);
+      showToast(`¡Cuenta creada con 10 tokens de seguridad! Bienvenido(a), ${newUser.fullName}.`, 'success');
+    }
+
+    // INICIAR SESIÓN
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('login-error-box');
+      const errorText = document.getElementById('login-error-text');
+      errorBox.classList.add('hidden');
+
+      const identifier = document.getElementById('login-user').value.trim().toLowerCase();
+      const password = document.getElementById('login-pass').value;
+      const useOtp = document.getElementById('login-use-otp')?.checked;
+      const otpCode = (document.getElementById('login-otp-code')?.value || '').trim().toUpperCase();
+
+      if (password.length < 8) {
+        errorText.textContent = 'La contraseña debe tener al menos 8 dígitos o caracteres.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const matchedUser = state.users.find(
+        u => (u.email.toLowerCase() === identifier || u.fullName.toLowerCase() === identifier) && u.password === password
+      );
+
+      if (!matchedUser) {
+        errorText.textContent = 'Credenciales inválidas. Verifica tu usuario/correo y contraseña.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (useOtp) {
+        if (!otpCode) {
+          errorText.textContent = 'Ingresa una de tus claves/tokens de un solo uso.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+        const tokenObj = (matchedUser.oneTimeTokens || []).find(t => t.code.toUpperCase() === otpCode);
+        if (!tokenObj) {
+          errorText.textContent = 'El token ingresado no pertenece a esta cuenta.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+        if (tokenObj.used) {
+          errorText.textContent = `Este token (${tokenObj.code}) ya fue utilizado el ${tokenObj.usedAt} y no es reutilizable.`;
+          errorBox.classList.remove('hidden');
+          return;
+        }
+        tokenObj.used = true;
+        tokenObj.usedAt = new Date().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+        saveAllData();
+      }
+
+      enterDashboardWithUser(matchedUser);
+      const remaining = (matchedUser.oneTimeTokens || []).filter(t => !t.used).length;
+      showToast(
+        useOtp
+          ? `Acceso verificado con Token 2FA. Te quedan ${remaining}/10 claves de un solo uso.`
+          : `Bienvenido(a), ${matchedUser.fullName}`,
+        'success'
+      );
+    }
+
+    function enterDashboardWithUser(user, persistSession = true) {
+      state.currentUser = normalizeUserObject(user);
+      if (persistSession) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(state.currentUser));
+      }
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+
+      updateUserUIHeaders();
+      renderSidebarMenu();
+      navigateTo('inicio');
+    }
+
+    function updateUserUIHeaders() {
+      const u = state.currentUser;
+      if (!u) return;
+
+      document.getElementById('sidebar-role-label').textContent = u.role === 'admin' ? 'Portal Administrador' : 'Portal Docente';
+      document.getElementById('sidebar-legajo-tag').textContent = u.legajo || (u.role === 'admin' ? 'ADM' : 'DOC');
+
+      document.getElementById('topbar-user-name').textContent = u.fullName;
+      document.getElementById('topbar-user-role-sub').textContent = u.role === 'admin' ? 'Administrador' : `Docente • ${u.curso || 'General'}`;
+      document.getElementById('dropdown-user-fullname').textContent = u.fullName;
+      document.getElementById('dropdown-user-email').textContent = u.email;
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+      closeAllDropdowns();
+      closeMobileSidebar();
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('login-user').value = '';
+      document.getElementById('login-pass').value = '';
+      const otpCheck = document.getElementById('login-use-otp');
+      if (otpCheck) {
+        otpCheck.checked = false;
+        toggleLoginOtpField();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // SIDEBAR CON MENÚS DESPLEGABLES (ADMIN Y DOCENTE)
+    // -------------------------------------------------------------------------
+    function renderSidebarMenu() {
+      const container = document.getElementById('sidebar-nav-container');
+      const isAdmin = state.currentUser?.role === 'admin';
+
+      const menuStructure = isAdmin
+        ? [
+            { type: 'item', id: 'inicio', label: 'Inicio', icon: 'home' },
+            {
+              type: 'group',
+              id: 'menu-gestion',
+              label: 'Gestión Académica',
+              icon: 'users',
+              children: [
+                { id: 'legajos', label: 'Legajos Docentes', icon: 'file-search' },
+                { id: 'mi-legajo', label: 'Mi Legajo y Tokens', icon: 'id-card' }
+              ]
+            },
+            {
+              type: 'group',
+              id: 'menu-seguimiento',
+              label: 'Seguimiento',
+              icon: 'clipboard-check',
+              children: [
+                { id: 'evaluaciones', label: 'Evaluaciones y Encuestas', icon: 'bar-chart-2' },
+                { id: 'supervisiones', label: 'Supervisión e Informes', icon: 'file-check' }
+              ]
+            }
+          ]
+        : [
+            { type: 'item', id: 'inicio', label: 'Inicio', icon: 'home' },
+            {
+              type: 'group',
+              id: 'menu-doc-expediente',
+              label: 'Mi Expediente',
+              icon: 'folder-open',
+              children: [
+                { id: 'mi-legajo', label: 'Mi Legajo y Tokens', icon: 'id-card' }
+              ]
+            },
+            {
+              type: 'group',
+              id: 'menu-doc-academico',
+              label: 'Actividad Académica',
+              icon: 'book-open',
+              children: [
+                { id: 'evaluaciones', label: 'Mis Evaluaciones', icon: 'clipboard-check' },
+                { id: 'supervisiones', label: 'Mis Supervisiones', icon: 'file-text' }
+              ]
+            }
+          ];
+
+      container.innerHTML = menuStructure.map(entry => {
+        if (entry.type === 'item') {
+          const active = state.activeView === entry.id;
+          return `
+            <button type="button" onclick="navigateTo('${entry.id}')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${active ? 'bg-brand-blue text-white shadow-md shadow-brand-blue/30' : 'text-white/85 hover:bg-white/10'}">
+              <i data-lucide="${entry.icon}" class="w-4 h-4 shrink-0"></i>
+              <span>${entry.label}</span>
+            </button>
+          `;
+        } else {
+          const isOpen = !!state.openMenus[entry.id];
+          return `
+            <div class="pt-1">
+              <button type="button" onclick="toggleSidebarGroup('${entry.id}')" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-sky-200 hover:bg-white/10 transition cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="${entry.icon}" class="w-4 h-4"></i>
+                  <span>${entry.label}</span>
+                </span>
+                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+              </button>
+              <div class="submenu-accordion ${isOpen ? 'open' : ''} pl-3 mt-1 space-y-1">
+                ${entry.children.map(child => {
+                  const active = state.activeView === child.id;
+                  return `
+                    <button type="button" onclick="navigateTo('${child.id}')" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'bg-brand-blue text-white shadow-sm' : 'text-white/80 hover:bg-white/10'}">
+                      <i data-lucide="${child.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                      <span>${child.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSidebarGroup(groupId) {
+      state.openMenus[groupId] = !state.openMenus[groupId];
+      renderSidebarMenu();
+    }
+
+    function navigateTo(viewId) {
+      state.activeView = viewId;
+      closeMobileSidebar();
+      renderSidebarMenu();
+
+      const titles = {
+        'inicio': ['Sistema de Gestión de Docentes', 'Menú Principal y Novedades'],
+        'legajos': ['Consulta de Legajos Docentes', 'Busque y consulte la información de los legajos'],
+        'mi-legajo': ['Mi Legajo Personal y Seguridad', 'Edición de perfil y 10 claves de un solo uso'],
+        'evaluaciones': ['Evaluaciones y Encuestas', 'Gestión y seguimiento de desempeño docente'],
+        'supervisiones': ['Panel de Supervisión e Informes', 'Registro de supervisiones y actas digitales']
+      };
+
+      const [t, sub] = titles[viewId] || ['Gestión Docente', 'Panel'];
+      document.getElementById('topbar-title').textContent = t;
+      document.getElementById('topbar-subtitle').textContent = sub;
+
+      const area = document.getElementById('main-content-area');
+      if (viewId === 'inicio') renderInicioView(area);
+      else if (viewId === 'legajos') renderLegajosView(area);
+      else if (viewId === 'mi-legajo') renderMiLegajoView(area);
+      else if (viewId === 'evaluaciones') renderEvaluacionesView(area);
+      else if (viewId === 'supervisiones') renderSupervisionesView(area);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 1: INICIO / NOVEDADES
+    // -------------------------------------------------------------------------
+    function renderInicioView(container) {
+      const u = state.currentUser;
+      const availableTokens = (u.oneTimeTokens || []).filter(t => !t.used).length;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Saludo y Accesos Directos -->
+          <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-light text-brand-blue text-xs font-bold mb-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Bienvenido(a) al Sistema
+              </span>
+              <h1 class="text-2xl font-extrabold text-navy-900">Hola, ${u.fullName}</h1>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Rol: <strong>${u.role === 'admin' ? 'Administrador del Sistema' : 'Docente'}</strong> • Legajo: <strong>${u.legajo}</strong> • Tokens 2FA disponibles: <strong>${availableTokens}/10</strong>
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="navigateTo('mi-legajo')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-brand-blue text-white font-bold text-xs flex items-center gap-2 transition cursor-pointer">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+                Ver Mis 10 Tokens 2FA
+              </button>
+              <button type="button" onclick="navigateTo('${u.role === 'admin' ? 'legajos' : 'evaluaciones'}')" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs flex items-center gap-2 transition cursor-pointer">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                ${u.role === 'admin' ? 'Consultar Legajos' : 'Mis Evaluaciones'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjeta Novedades (Fiel a la captura 2) -->
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <i data-lucide="megaphone" class="w-5 h-5 text-sky-300"></i>
+                <h2 class="font-extrabold text-base sm:text-lg">Novedades</h2>
+              </div>
+              <button type="button" onclick="showToast('Mostrando todas las novedades institucionales.', 'info')" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <span>Ver todas</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              <div class="p-5 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-navy-900 text-sm sm:text-base">Actualización del sistema y Seguridad 2FA</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Se han habilitado 10 claves de un solo uso por usuario y recuperación mediante correo, celular o DNI.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 shrink-0 pl-14 sm:pl-0">
+                  <i data-lucide="calendar" class="w-4 h-4 text-navy-900"></i>
+                  <span>21/10/2025</span>
+                </div>
+              </div>
+
+              <div class="p-5 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-navy-900 text-sm sm:text-base">Encuestas disponibles</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Complete la encuesta de satisfacción docente del semestre 2025-I.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 shrink-0 pl-14 sm:pl-0">
+                  <i data-lucide="calendar" class="w-4 h-4 text-navy-900"></i>
+                  <span>20/10/2025</span>
+                </div>
+              </div>
+
+              <div class="p-5 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-navy-900 text-sm sm:text-base">Recordatorio</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Realizar la supervisión programada de este mes y firmar el acta correspondiente.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 shrink-0 pl-14 sm:pl-0">
+                  <i data-lucide="calendar" class="w-4 h-4 text-navy-900"></i>
+                  <span>18/10/2025</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 2: CONSULTA DE LEGAJOS DOCENTES (ADMIN - CAPTURA 3)
+    // -------------------------------------------------------------------------
+    function renderLegajosView(container, filters = { dni: '', apellidos: '', nombres: '' }) {
+      const filtered = state.legajos.filter(item => {
+        const matchDni = !filters.dni || item.dni.includes(filters.dni);
+        const matchApe = !filters.apellidos || item.apellidos.toLowerCase().includes(filters.apellidos.toLowerCase());
+        const matchNom = !filters.nombres || item.nombres.toLowerCase().includes(filters.nombres.toLowerCase());
+        return matchDni && matchApe && matchNom;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white/90 rounded-2xl p-5 shadow-sm border border-blue-100 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-brand-blue text-white flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="file-search" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900">Consulta de Legajos <span class="text-brand-blue">Docentes</span></h1>
+              <p class="text-xs sm:text-sm text-slate-600">Busque y consulte la información de los legajos de nuestros docentes</p>
+            </div>
+          </div>
+
+          <!-- Caja de Búsqueda -->
+          <div class="bg-white rounded-2xl shadow-sm border border-blue-100 overflow-hidden">
+            <div class="inline-flex items-center gap-2 bg-navy-900 text-white px-5 py-2.5 rounded-br-2xl text-xs font-bold">
+              <i data-lucide="filter" class="w-4 h-4"></i>
+              <span>Búsqueda</span>
+            </div>
+
+            <form onsubmit="handleSearchLegajos(event)" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-bold text-navy-900 mb-1">DNI</label>
+                <input id="filter-leg-dni" type="text" value="${filters.dni}" placeholder="Ingrese DNI" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-bold text-navy-900 mb-1">Apellidos</label>
+                <input id="filter-leg-apellidos" type="text" value="${filters.apellidos}" placeholder="Ingrese Apellidos" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-bold text-navy-900 mb-1">Nombres</label>
+                <input id="filter-leg-nombres" type="text" value="${filters.nombres}" placeholder="Ingrese Nombres" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div class="lg:col-span-3 flex gap-2">
+                <button type="submit" class="flex-1 py-2 px-4 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                  <span>Buscar</span>
+                </button>
+                <button type="button" onclick="renderLegajosView(document.getElementById('main-content-area')); lucide.createIcons();" class="py-2 px-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-navy-900 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Limpiar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabla Resultados -->
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="list" class="w-4 h-4 text-sky-300"></i>
+                <h2 class="font-bold text-sm">Resultados de la Búsqueda</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">Total: ${filtered.length} registros</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-brand-soft text-navy-900 border-b border-blue-100 font-extrabold">
+                    <th class="py-3 px-4">N° Legajo</th>
+                    <th class="py-3 px-4">DNI</th>
+                    <th class="py-3 px-4">Apellidos y Nombres</th>
+                    <th class="py-3 px-4">Correo</th>
+                    <th class="py-3 px-4">Curso</th>
+                    <th class="py-3 px-4">Estado</th>
+                    <th class="py-3 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(row => {
+                    const badgeClass = row.estado === 'Activo'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : row.estado === 'Inactivo'
+                        ? 'bg-slate-200 text-slate-700'
+                        : 'bg-amber-100 text-amber-700';
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-bold text-navy-900">${row.legajo}</td>
+                        <td class="py-3 px-4">${row.dni}</td>
+                        <td class="py-3 px-4 font-semibold text-navy-900">${row.apellidos}, ${row.nombres}</td>
+                        <td class="py-3 px-4 text-slate-600">${row.correo}</td>
+                        <td class="py-3 px-4">${row.curso}</td>
+                        <td class="py-3 px-4">
+                          <span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${badgeClass}">${row.estado}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right relative">
+                          <button type="button" onclick="viewLegajoDetailModal('${row.legajo}')" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-brand-soft hover:bg-brand-blue hover:text-white text-navy-900 font-bold text-[11px] inline-flex items-center gap-1 transition cursor-pointer">
+                            <span>Ver Ficha</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSearchLegajos(e) {
+      e.preventDefault();
+      const dni = document.getElementById('filter-leg-dni').value.trim();
+      const apellidos = document.getElementById('filter-leg-apellidos').value.trim();
+      const nombres = document.getElementById('filter-leg-nombres').value.trim();
+      renderLegajosView(document.getElementById('main-content-area'), { dni, apellidos, nombres });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function viewLegajoDetailModal(legajoNum) {
+      const item = state.legajos.find(l => l.legajo === legajoNum);
+      if (!item) return;
+      openModal(`Ficha de Legajo N° ${item.legajo}`, 'id-card', `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-brand-soft border border-blue-100">
+            <div><span class="text-slate-500 block">Docente:</span><strong class="text-navy-900">${item.nombres} ${item.apellidos}</strong></div>
+            <div><span class="text-slate-500 block">DNI:</span><strong class="text-navy-900">${item.dni}</strong></div>
+            <div><span class="text-slate-500 block">Correo:</span><strong class="text-navy-900">${item.correo}</strong></div>
+            <div><span class="text-slate-500 block">Celular:</span><strong class="text-navy-900">${item.telefono || 'No registrado'}</strong></div>
+            <div><span class="text-slate-500 block">Especialidad:</span><strong class="text-navy-900">${item.curso}</strong></div>
+            <div><span class="text-slate-500 block">Estado:</span><strong class="text-emerald-700">${item.estado}</strong></div>
+          </div>
+        </div>
+      `);
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 3: MI LEGAJO PERSONAL + 10 CLAVES / TOKENS DE UN SOLO USO
+    // -------------------------------------------------------------------------
+    function renderMiLegajoView(container) {
+      const u = state.currentUser;
+      const tokens = u.oneTimeTokens || [];
+      const availableCount = tokens.filter(t => !t.used).length;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white/90 rounded-2xl p-5 shadow-sm border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-brand-blue text-white flex items-center justify-center shadow-md">
+                <i data-lucide="id-card" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <h1 class="text-2xl font-extrabold text-navy-900">Mi Legajo Personal</h1>
+                <p class="text-xs sm:text-sm text-slate-600">Actualiza tu información personal, datos de recuperación y tus 10 tokens de un solo uso</p>
+              </div>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-bold self-start sm:self-auto">
+              Legajo N° ${u.legajo || '0001'} • ${u.role === 'admin' ? 'Administrador' : 'Docente'}
+            </span>
+          </div>
+
+          <form onsubmit="handleSaveMyLegajo(event)" class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-3.5 flex items-center gap-2.5">
+              <i data-lucide="user-pen" class="w-5 h-5 text-sky-300"></i>
+              <h2 class="font-bold text-sm">Datos Personales, Recuperación y Académicos</h2>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Nombres *</label>
+                <input id="edit-legajo-nombres" type="text" required value="${u.nombres || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Apellidos *</label>
+                <input id="edit-legajo-apellidos" type="text" required value="${u.apellidos || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">DNI (8 dígitos — usado para recuperación) *</label>
+                <input id="edit-legajo-dni" type="text" required maxlength="8" minlength="8" pattern="[0-9]{8}" value="${u.dni || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Correo Personal / Usuario *</label>
+                <input id="edit-legajo-email" type="text" required value="${u.email || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Número de Celular (9 dígitos — usado para recuperación)</label>
+                <input id="edit-legajo-telefono" type="text" maxlength="9" value="${u.telefono || ''}" placeholder="Ej. 987654321" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Especialidad / Curso Asignado *</label>
+                <input id="edit-legajo-curso" type="text" required value="${u.curso || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Grado Académico / Título</label>
+                <input id="edit-legajo-grado" type="text" value="${u.gradoAcademico || ''}" placeholder="Ej. Licenciado en Educación" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Dirección Domiciliaria</label>
+                <input id="edit-legajo-direccion" type="text" value="${u.direccion || ''}" placeholder="Ej. Av. Principal 123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div class="md:col-span-2 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-bold text-navy-900">Cambiar Contraseña (opcional — mínimo 8 dígitos)</label>
+                  <span id="edit-pass-counter" class="text-[11px] font-semibold text-slate-500">Dejar vacío para mantener la actual</span>
+                </div>
+                <input id="edit-legajo-pass" type="password" oninput="if(this.value.length>0){updatePasswordStrengthCounter(this.value,'edit-pass-counter')}else{document.getElementById('edit-pass-counter').textContent='Dejar vacío para mantener la actual';document.getElementById('edit-pass-counter').className='text-[11px] font-semibold text-slate-500'}" placeholder="Nueva contraseña (mínimo 8 dígitos)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-100 flex justify-end gap-3">
+              <button type="button" onclick="navigateTo('inicio')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100 transition cursor-pointer">
+                Cancelar
+              </button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs flex items-center gap-2 shadow-sm transition cursor-pointer">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Guardar Cambios en Mi Legajo
+              </button>
+            </div>
+          </form>
+
+          <!-- TARJETA DE SEGURIDAD: 10 CLAVES / TOKENS DE UN SOLO USO -->
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="key-round" class="w-5 h-5 text-sky-300"></i>
+                <div>
+                  <h2 class="font-bold text-sm">Claves / Tokens de Seguridad de un Solo Uso (2FA)</h2>
+                  <p class="text-[11px] text-sky-200">Cada clave solo puede usarse 1 vez para validar tu identidad al iniciar sesión o probar seguridad</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">${availableCount} / 10 disponibles</span>
+                <button type="button" onclick="regenerateUserTokens()" class="px-3 py-1.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  Regenerar 10 Tokens
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                ${tokens.map((t, idx) => `
+                  <div class="p-3 rounded-xl border ${t.used ? 'bg-slate-100 border-slate-200 opacity-70' : 'bg-brand-light/50 border-blue-200'} flex flex-col justify-between gap-2">
+                    <div class="flex items-center justify-between text-[10px] font-bold">
+                      <span class="text-slate-500">#${String(idx + 1).padStart(2, '0')}</span>
+                      <span class="px-2 py-0.5 rounded-full ${t.used ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+                        ${t.used ? 'Usado' : 'Disponible'}
+                      </span>
+                    </div>
+                    <div class="font-mono font-extrabold text-sm text-navy-900 tracking-wider ${t.used ? 'line-through text-slate-400' : ''}">
+                      ${t.code}
+                    </div>
+                    ${t.used
+                      ? `<span class="text-[10px] text-slate-500">Consumido: ${t.usedAt || 'Sí'}</span>`
+                      : `<div class="flex gap-1.5">
+                          <button type="button" onclick="copyTokenToClipboard('${t.code}')" class="flex-1 py-1 px-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-bold text-navy-900 cursor-pointer">Copiar</button>
+                          <button type="button" onclick="consumeTokenAsSecurityTest('${t.id}')" class="flex-1 py-1 px-2 rounded-lg bg-navy-900 hover:bg-brand-blue text-[11px] font-bold text-white cursor-pointer" title="Probar y consumir token">Probar</button>
+                        </div>`
+                    }
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSaveMyLegajo(e) {
+      e.preventDefault();
+      const u = state.currentUser;
+      const oldEmail = u.email;
+      const oldFullName = u.fullName;
+
+      const nombres = document.getElementById('edit-legajo-nombres').value.trim();
+      const apellidos = document.getElementById('edit-legajo-apellidos').value.trim();
+      const dni = document.getElementById('edit-legajo-dni').value.trim();
+      const email = document.getElementById('edit-legajo-email').value.trim();
+      const telefono = document.getElementById('edit-legajo-telefono').value.trim();
+      const curso = document.getElementById('edit-legajo-curso').value.trim();
+      const gradoAcademico = document.getElementById('edit-legajo-grado').value.trim();
+      const direccion = document.getElementById('edit-legajo-direccion').value.trim();
+      const newPass = document.getElementById('edit-legajo-pass').value;
+
+      if (newPass && newPass.length < 8) {
+        showToast('La nueva contraseña debe tener al menos 8 dígitos.', 'error');
+        return;
+      }
+
+      const newFullName = u.role === 'docente' ? `Prof. ${nombres} ${apellidos}` : `${nombres} ${apellidos}`;
+
+      u.nombres = nombres;
+      u.apellidos = apellidos;
+      u.fullName = newFullName;
+      u.dni = dni;
+      u.email = email;
+      u.telefono = telefono;
+      u.curso = curso;
+      u.gradoAcademico = gradoAcademico;
+      u.direccion = direccion;
+      if (newPass) u.password = newPass;
+
+      const userIdx = state.users.findIndex(item => item.id === u.id);
+      if (userIdx !== -1) state.users[userIdx] = { ...u };
+
+      const legIdx = state.legajos.findIndex(l => l.legajo === u.legajo || l.correo === oldEmail);
+      if (legIdx !== -1) {
+        state.legajos[legIdx] = {
+          ...state.legajos[legIdx],
+          dni,
+          apellidos,
+          nombres,
+          correo: email,
+          telefono,
+          direccion,
+          gradoAcademico,
+          curso
+        };
+      }
+
+      state.evaluaciones.forEach(ev => {
+        if (ev.correo === oldEmail || ev.docente === oldFullName) {
+          ev.docente = newFullName;
+          ev.correo = email;
+          ev.curso = curso;
+        }
+      });
+
+      saveAllData();
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(u));
+      updateUserUIHeaders();
+      renderMiLegajoView(document.getElementById('main-content-area'));
+      if (window.lucide) lucide.createIcons();
+      showToast('Datos de Mi Legajo Personal actualizados correctamente.', 'success');
+    }
+
+    function copyTokenToClipboard(code) {
+      const temp = document.createElement('input');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Token ${code} copiado al portapapeles.`, 'success');
+    }
+
+    function consumeTokenAsSecurityTest(tokenId) {
+      const u = state.currentUser;
+      const tok = (u.oneTimeTokens || []).find(t => t.id === tokenId);
+      if (!tok || tok.used) return;
+      tok.used = true;
+      tok.usedAt = new Date().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+
+      const userIdx = state.users.findIndex(item => item.id === u.id);
+      if (userIdx !== -1) state.users[userIdx] = { ...u };
+
+      saveAllData();
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(u));
+      renderMiLegajoView(document.getElementById('main-content-area'));
+      if (window.lucide) lucide.createIcons();
+      showToast(`Prueba de seguridad exitosa: el token ${tok.code} ha sido consumido y ya no puede volver a usarse.`, 'info');
+    }
+
+    function regenerateUserTokens() {
+      const u = state.currentUser;
+      u.oneTimeTokens = generateSingleUseTokens(10);
+
+      const userIdx = state.users.findIndex(item => item.id === u.id);
+      if (userIdx !== -1) state.users[userIdx] = { ...u };
+
+      saveAllData();
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(u));
+      renderMiLegajoView(document.getElementById('main-content-area'));
+      if (window.lucide) lucide.createIcons();
+      showToast('Se han generado 10 nuevas claves/tokens de un solo uso.', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 4: EVALUACIONES Y ENCUESTAS (CAPTURA 4)
+    // -------------------------------------------------------------------------
+    function renderEvaluacionesView(container) {
+      const isDocente = state.currentUser?.role === 'docente';
+      const evals = isDocente
+        ? state.evaluaciones.filter(e => e.correo === state.currentUser.email || e.docente === state.currentUser.fullName)
+        : state.evaluaciones;
+      const encs = isDocente
+        ? state.encuestas.filter(e => e.correo === state.currentUser.email || e.docente === state.currentUser.fullName)
+        : state.encuestas;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white/90 rounded-2xl p-5 shadow-sm border border-blue-100 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-brand-blue text-white flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="clipboard-check" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900">Evaluaciones y Encuestas</h1>
+              <p class="text-xs sm:text-sm text-slate-600">Gestiona y consulta las evaluaciones y encuestas realizadas a los docentes</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-9 space-y-5">
+              <!-- Tabla de Evaluaciones -->
+              <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-3 flex items-center justify-between">
+                  <span class="font-bold text-sm flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-4 h-4 text-sky-300"></i> Tabla de Evaluaciones</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold">Total: ${evals.length} registros</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-brand-soft text-navy-900 font-extrabold border-b border-blue-100">
+                      <tr>
+                        <th class="py-2.5 px-4">Docente</th>
+                        <th class="py-2.5 px-4">Curso</th>
+                        <th class="py-2.5 px-4">Semestre</th>
+                        <th class="py-2.5 px-4">Fecha Límite</th>
+                        <th class="py-2.5 px-4">Estado</th>
+                        <th class="py-2.5 px-4 text-right">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${evals.map(ev => `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-3 px-4 font-bold text-navy-900">${ev.docente}</td>
+                          <td class="py-3 px-4">${ev.curso}</td>
+                          <td class="py-3 px-4">${ev.semestre}</td>
+                          <td class="py-3 px-4">${ev.fechaLimite}</td>
+                          <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">${ev.estado}</span></td>
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" onclick="openModal('Detalle de Evaluación', 'clipboard-check', '<p class=\\'text-xs\\'><strong>Docente:</strong> ${ev.docente}<br><strong>Curso:</strong> ${ev.curso}<br><strong>Puntaje:</strong> ${ev.puntaje}<br><strong>Observaciones:</strong> ${ev.observaciones}</p>')" class="px-2.5 py-1 rounded-lg bg-brand-light text-brand-blue font-bold text-[11px] hover:bg-brand-blue hover:text-white transition cursor-pointer">Ver</button>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tabla de Encuestas -->
+              <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-3 flex items-center justify-between">
+                  <span class="font-bold text-sm flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-sky-300"></i> Tabla de Encuestas</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold">Total: ${encs.length} registros</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-brand-soft text-navy-900 font-extrabold border-b border-blue-100">
+                      <tr>
+                        <th class="py-2.5 px-4">Docente</th>
+                        <th class="py-2.5 px-4">Curso</th>
+                        <th class="py-2.5 px-4">Semestre</th>
+                        <th class="py-2.5 px-4">Fecha Respuesta</th>
+                        <th class="py-2.5 px-4">Resultado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${encs.map(en => `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-3 px-4 font-bold text-navy-900">${en.docente}</td>
+                          <td class="py-3 px-4">${en.curso}</td>
+                          <td class="py-3 px-4">${en.semestre}</td>
+                          <td class="py-3 px-4">${en.fechaRespuesta}</td>
+                          <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">${en.resultado} (${en.satisfaccion})</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Lateral Anotaciones -->
+            <div class="lg:col-span-3">
+              <div class="bg-brand-light/75 rounded-2xl p-5 border border-blue-200 space-y-3 h-full">
+                <div class="flex items-center gap-2 text-navy-900 font-extrabold text-sm">
+                  <i data-lucide="lightbulb" class="w-5 h-5 text-brand-blue"></i>
+                  <span>Anotaciones</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/90 border border-blue-100 text-xs text-slate-600 leading-relaxed flex items-start gap-2">
+                  <i data-lucide="info" class="w-4 h-4 text-brand-blue shrink-0 mt-0.5"></i>
+                  <span>Completar la encuesta de satisfacción semestral dentro de las fechas límite establecidas por coordinación académica.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 5: PANEL DE SUPERVISIÓN E INFORMES (CAPTURA 5)
+    // -------------------------------------------------------------------------
+    function renderSupervisionesView(container) {
+      const selected = state.supervisiones.find(s => s.id === state.selectedSupervisionId) || state.supervisiones[0];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Izquierda: Supervisiones Recientes -->
+            <div class="lg:col-span-6 space-y-5">
+              <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-sky-300"></i>
+                  <h2 class="font-bold text-sm">Supervisiones Recientes</h2>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-brand-soft text-navy-900 font-extrabold border-b border-blue-100">
+                      <tr>
+                        <th class="py-2.5 px-4">Fecha</th>
+                        <th class="py-2.5 px-4">Supervisado</th>
+                        <th class="py-2.5 px-4">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${state.supervisiones.map(sup => `
+                        <tr onclick="state.selectedSupervisionId=${sup.id}; renderSupervisionesView(document.getElementById('main-content-area')); lucide.createIcons();" class="cursor-pointer transition ${sup.id === selected.id ? 'bg-brand-light/70' : 'hover:bg-slate-50'}">
+                          <td class="py-3 px-4 font-semibold">${sup.fecha}</td>
+                          <td class="py-3 px-4 font-bold text-navy-900">${sup.supervisado}</td>
+                          <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${sup.estado === 'Aprobado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${sup.estado}</span>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Derecha: Detalle del Informe con Firmas Digitales -->
+            <div class="lg:col-span-6">
+              <form onsubmit="handleSaveSupervisionReport(event)" class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center gap-2">
+                  <i data-lucide="file-signature" class="w-4 h-4 text-sky-300"></i>
+                  <h2 class="font-bold text-sm">Detalle del Informe</h2>
+                </div>
+
+                <div class="p-5 space-y-3.5 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block font-bold text-navy-900 mb-1">Fecha de Supervisión:</label>
+                      <input id="sup-fecha" type="text" value="${selected.fecha}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-navy-900 mb-1">Docente Supervisado:</label>
+                      <input id="sup-docente" type="text" value="${selected.supervisado}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-navy-900 mb-1">Observaciones Generales:</label>
+                    <textarea id="sup-obs" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300">${selected.observaciones}</textarea>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-navy-900 mb-1">Recomendaciones:</label>
+                    <textarea id="sup-rec" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300">${selected.recomendaciones}</textarea>
+                  </div>
+
+                  <!-- Firmas Digitales SVG -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center">
+                      <span class="block font-bold text-navy-900 mb-1">Firma del Supervisor</span>
+                      <svg viewBox="0 0 180 45" class="h-9 mx-auto text-navy-900" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15,32 C35,8 52,38 72,18 C92,5 102,35 128,22 C145,15 158,28 168,24" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center">
+                      <span class="block font-bold text-navy-900 mb-1">Firma del Supervisado</span>
+                      <svg viewBox="0 0 180 45" class="h-9 mx-auto text-brand-blue" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20,28 C42,10 60,36 85,15 C105,8 118,32 145,20 L165,26" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 flex flex-wrap gap-2 justify-end">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold flex items-center gap-1.5 transition cursor-pointer">
+                      <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                      <span>Guardar Informe</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSaveSupervisionReport(e) {
+      e.preventDefault();
+      const idx = state.supervisiones.findIndex(s => s.id === state.selectedSupervisionId);
+      if (idx !== -1) {
+        state.supervisiones[idx].fecha = document.getElementById('sup-fecha').value.trim();
+        state.supervisiones[idx].supervisado = document.getElementById('sup-docente').value.trim();
+        state.supervisiones[idx].observaciones = document.getElementById('sup-obs').value.trim();
+        state.supervisiones[idx].recomendaciones = document.getElementById('sup-rec').value.trim();
+        state.supervisiones[idx].estado = 'Aprobado';
+        saveAllData();
+        renderSupervisionesView(document.getElementById('main-content-area'));
+        if (window.lucide) lucide.createIcons();
+        showToast('Informe de supervisión guardado y firmado correctamente.', 'success');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SOPORTE TÉCNICO
+    // -------------------------------------------------------------------------
+    function openSupportModal() {
+      openModal('Contactar Soporte Técnico', 'headset', `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-brand-light/70 border border-blue-100">
+              <span class="font-bold text-navy-900 block">Mesa de Ayuda Institucional</span>
+              <span class="text-slate-600">soporte@gestiondocente.edu</span>
+            </div>
+            <div class="p-3 rounded-xl bg-brand-light/70 border border-blue-100">
+              <span class="font-bold text-navy-900 block">Central Telefónica / WhatsApp</span>
+              <span class="text-slate-600">+51 (01) 610-4500 • L-V 8am-6pm</span>
+            </div>
+          </div>
+
+          <form onsubmit="handleSupportTicketSubmit(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">Nombre Completo *</label>
+              <input type="text" required placeholder="Ingresa tu nombre y apellidos" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Correo de Contacto *</label>
+                <input type="email" required placeholder="tu.correo@colegio.edu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">DNI o Celular *</label>
+                <input type="text" required placeholder="Ej. 41892345" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">Motivo de Consulta *</label>
+              <select class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue">
+                <option>Problemas de acceso o contraseña</option>
+                <option>Regeneración de tokens de un solo uso</option>
+                <option>Actualización de datos en Legajo Docente</option>
+                <option>Otro inconveniente técnico</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">Detalle del Problema *</label>
+              <textarea required rows="3" placeholder="Describe brevemente tu solicitud para ayudarte..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-brand-blue text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Enviar Solicitud a Soporte
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleSupportTicketSubmit(e) {
+      e.preventDefault();
+      const ticketNum = 'SUP-' + Math.floor(10000 + Math.random() * 90000);
+      closeModal();
+      showToast(`Solicitud enviada a Soporte Técnico. Código de ticket: ${ticketNum}`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // CONTROLES DE UI: MODALES, DROPDOWNS, SIDEBAR MÓVIL Y TOASTS
+    // -------------------------------------------------------------------------
+    function openModal(title, icon, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-icon').setAttribute('data-lucide', icon);
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const modal = document.getElementById('app-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('app-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleDropdown(id) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isHidden = target.classList.contains('hidden');
+      closeAllDropdowns();
+      if (isHidden) target.classList.remove('hidden');
+    }
+
+    function closeAllDropdowns() {
+      ['notif-dropdown', 'profile-dropdown'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#notif-dropdown-btn') && !e.target.closest('#notif-dropdown') &&
+          !e.target.closest('#profile-dropdown-btn') && !e.target.closest('#profile-dropdown')) {
+        closeAllDropdowns();
+      }
+    });
+
+    function openMobileSidebar() {
+      document.getElementById('app-sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-sidebar-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('app-sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-navy-900 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2.5 animate-fade-in pointer-events-auto max-w-sm`;
+      toast.innerHTML = `<i data-lucide="bell-ring" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    // -------------------------------------------------------------------------
+    // ASISTENTE VIRTUAL IA 24/7 CON NOMBRE ALEATORIO POR RECARGA
+    // -------------------------------------------------------------------------
+    const AI_ASSISTANT_NAMES = [
+      'Sofía IA',
+      'Mateo IA',
+      'Valeria IA',
+      'Sebastián IA',
+      'Camila IA',
+      'Diego IA',
+      'Lucía IA',
+      'Andrés IA',
+      'Elena IA',
+      'Gabriel IA'
+    ];
+
+    let currentAiAssistantName = 'Sofía IA';
+
+    function initAiAssistant() {
+      // Selecciona un nombre distinto en cada recarga de página
+      const previousName = sessionStorage.getItem('gd_last_ai_name');
+      const candidates = AI_ASSISTANT_NAMES.filter(n => n !== previousName);
+      currentAiAssistantName = candidates[Math.floor(Math.random() * candidates.length)];
+      sessionStorage.setItem('gd_last_ai_name', currentAiAssistantName);
+
+      const headerNameEl = document.getElementById('ai-assistant-name');
+      const launcherLabelEl = document.getElementById('ai-launcher-label');
+      if (headerNameEl) headerNameEl.textContent = currentAiAssistantName;
+      if (launcherLabelEl) launcherLabelEl.textContent = `${currentAiAssistantName} • 24/7`;
+
+      const messagesContainer = document.getElementById('ai-chat-messages');
+      if (messagesContainer) {
+        messagesContainer.innerHTML = '';
+        appendAiMessage(
+          `¡Hola! Soy <strong>${currentAiAssistantName}</strong>, tu asistente virtual disponible <strong>24/7</strong> en el Sistema de Gestión Docente.<br><br>¿En qué puedo ayudarte hoy? Puedes elegir una de las opciones rápidas de abajo o escribirme directamente tu consulta.`
+        );
+      }
+    }
+
+    function toggleAiChat() {
+      const win = document.getElementById('ai-chat-window');
+      if (!win) return;
+      win.classList.toggle('hidden');
+      if (!win.classList.contains('hidden')) {
+        const input = document.getElementById('ai-chat-input');
+        if (input) setTimeout(() => input.focus(), 100);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function appendUserChatMessage(text) {
+      const container = document.getElementById('ai-chat-messages');
+      if (!container) return;
+      const div = document.createElement('div');
+      div.className = 'flex justify-end animate-fade-in';
+      div.innerHTML = `
+        <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-brand-blue text-white shadow-xs leading-relaxed">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendAiMessage(htmlContent, actionButtonHtml = '') {
+      const container = document.getElementById('ai-chat-messages');
+      if (!container) return;
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-2 animate-fade-in';
+      div.innerHTML = `
+        <div class="w-7 h-7 rounded-xl bg-navy-900 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+        </div>
+        <div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-white border border-blue-100 text-slate-700 shadow-xs leading-relaxed">
+          <span class="block text-[10px] font-extrabold text-navy-900 mb-0.5">${currentAiAssistantName}</span>
+          <div>${htmlContent}</div>
+          ${actionButtonHtml ? `<div class="mt-2 pt-2 border-t border-slate-100">${actionButtonHtml}</div>` : ''}
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function handleAiQuickOption(optionKey) {
+      if (optionKey === 'recuperar') {
+        appendUserChatMessage('¿Cómo puedo recuperar mi cuenta?');
+        appendAiMessage(
+          `Para <strong>recuperar tu cuenta</strong> tienes 3 métodos disponibles:<br>
+           1. Con el <strong>correo personal</strong> con el que te registraste.<br>
+           2. Con tu <strong>número de celular</strong> (9 dígitos).<br>
+           3. Con tu <strong>DNI</strong> (8 dígitos).<br><br>
+           Haz clic en <em>"¿Olvidaste tu contraseña?"</em> en la pantalla de inicio o ábrelo directamente aquí:`,
+          `<button type="button" onclick="openRecoverAccountModal()" class="w-full py-1.5 px-3 rounded-lg bg-brand-blue hover:bg-brand-hover text-white font-bold text-[11px] transition cursor-pointer">Abrir Recuperación de Cuenta</button>`
+        );
+      } else if (optionKey === 'registrar') {
+        appendUserChatMessage('¿Cómo me registro en el sistema?');
+        appendAiMessage(
+          `Para <strong>crear una cuenta nueva</strong> sigue estos pasos:<br>
+           1. Selecciona la pestaña <strong>"Crear Cuenta"</strong> en la pantalla principal.<br>
+           2. Elige tu rol (<strong>Soy Docente</strong> o <strong>Administrador</strong>).<br>
+           3. Completa tus nombres, apellidos, correo, DNI (8 dígitos), celular (9 dígitos) y una contraseña de <strong>mínimo 8 dígitos</strong>.<br>
+           4. Al registrarte recibirás automáticamente <strong>10 tokens de un solo uso</strong>.`,
+          `<button type="button" onclick="if(!state.currentUser){switchAuthTab('register');}else{showToast('Ya tienes una sesión iniciada.','info');}" class="w-full py-1.5 px-3 rounded-lg bg-navy-900 hover:bg-brand-blue text-white font-bold text-[11px] transition cursor-pointer">Ir a Formulario de Registro</button>`
+        );
+      } else if (optionKey === 'password') {
+        appendUserChatMessage('¿Cómo cambio mi contraseña?');
+        appendAiMessage(
+          `Puedes <strong>cambiar tu contraseña</strong> (mínimo 8 dígitos) de dos maneras:<br>
+           • <strong>Si ya iniciaste sesión:</strong> Ve a <em>Mi Legajo y Tokens</em> en el menú desplegable, escribe tu nueva clave en el campo <em>"Cambiar Contraseña"</em> y guarda.<br>
+           • <strong>Si no recuerdas tu clave actual:</strong> Usa la opción <em>"¿Olvidaste tu contraseña?"</em> verificando tu correo, celular o DNI.`,
+          `<button type="button" onclick="if(state.currentUser){navigateTo('mi-legajo');}else{openRecoverAccountModal();}" class="w-full py-1.5 px-3 rounded-lg bg-brand-blue hover:bg-brand-hover text-white font-bold text-[11px] transition cursor-pointer">${state.currentUser ? 'Ir a Mi Legajo para Cambiar Clave' : 'Restablecer Contraseña Ahora'}</button>`
+        );
+      } else if (optionKey === 'datos') {
+        appendUserChatMessage('¿Cómo actualizo los datos o información de mi cuenta?');
+        appendAiMessage(
+          `Para <strong>actualizar tus datos personales o académicos</strong> (nombres, DNI, celular, correo, especialidad, grado académico o dirección):<br>
+           1. Inicia sesión en tu portal.<br>
+           2. Abre el menú lateral o tu menú de perfil arriba a la derecha y entra a <strong>"Mi Legajo y Tokens"</strong>.<br>
+           3. Modifica los campos necesarios y pulsa <strong>"Guardar Cambios en Mi Legajo"</strong>.`,
+          `<button type="button" onclick="if(state.currentUser){navigateTo('mi-legajo');}else{showToast('Inicia sesión primero para editar tu legajo.','info');}" class="w-full py-1.5 px-3 rounded-lg bg-navy-900 hover:bg-brand-blue text-white font-bold text-[11px] transition cursor-pointer">Ir a Actualizar Mis Datos</button>`
+        );
+      } else if (optionKey === 'humano') {
+        appendUserChatMessage('Quiero contactar con una persona real');
+        connectWithHumanAgent();
+      }
+    }
+
+    function connectWithHumanAgent() {
+      const agents = [
+        { name: 'Lic. Jorge Ramírez', area: 'Soporte Académico y Legajos' },
+        { name: 'Ing. Patricia Vega', area: 'Mesa de Ayuda y Seguridad 2FA' },
+        { name: 'Lic. Fernando Castro', area: 'Atención al Docente 24/7' }
+      ];
+      const assigned = agents[Math.floor(Math.random() * agents.length)];
+      const ticketCode = 'ATN-' + Math.floor(1000 + Math.random() * 9000);
+
+      appendAiMessage(
+        `¡Por supuesto! Estoy transfiriendo tu consulta con un <strong>asesor humano en vivo</strong>.<br><br>
+         <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] space-y-1">
+           <div class="font-extrabold flex items-center gap-1.5">
+             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+             Asesor asignado: ${assigned.name}
+           </div>
+           <div>Área: <strong>${assigned.area}</strong></div>
+           <div>Código de atención: <strong>${ticketCode}</strong> • Tiempo estimado: &lt; 2 min</div>
+         </div>`,
+        `<div class="grid grid-cols-2 gap-1.5">
+           <button type="button" onclick="openSupportModal()" class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition cursor-pointer">Abrir Chat / Ticket</button>
+           <a href="tel:+51016104500" class="py-1.5 px-2.5 rounded-lg bg-navy-900 hover:bg-brand-blue text-white font-bold text-[11px] text-center transition">Llamar Central</a>
+         </div>`
+      );
+    }
+
+    async function handleAiUserMessageSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+
+      input.value = '';
+      appendUserChatMessage(text);
+
+      // Detección rápida local para acciones directas
+      const lower = text.toLowerCase();
+      if (lower.includes('persona') || lower.includes('humano') || lower.includes('asesor') || lower.includes('agente') || lower.includes('operador') || lower.includes('soporte')) {
+        connectWithHumanAgent();
+        return;
+      }
+      if (lower.includes('recuperar') || lower.includes('olvid') || lower.includes('perdí') || lower.includes('perdi')) {
+        handleAiQuickOption('recuperar');
+        return;
+      }
+      if (lower.includes('registr') || lower.includes('crear cuenta') || lower.includes('nueva cuenta')) {
+        handleAiQuickOption('registrar');
+        return;
+      }
+      if (lower.includes('contraseña') || lower.includes('clave') || lower.includes('password')) {
+        handleAiQuickOption('password');
+        return;
+      }
+      if (lower.includes('actualizar') || lower.includes('editar') || lower.includes('datos') || lower.includes('información') || lower.includes('informacion') || lower.includes('legajo')) {
+        handleAiQuickOption('datos');
+        return;
+      }
+
+      // Indicador de escritura
+      const typingId = 'ai-typing-' + Date.now();
+      const container = document.getElementById('ai-chat-messages');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'flex items-center gap-2 text-slate-400 text-[11px] pl-9';
+      typingDiv.innerHTML = `<span class="animate-pulse">${currentAiAssistantName} está escribiendo...</span>`;
+      container.appendChild(typingDiv);
+      container.scrollTop = container.scrollHeight;
+
+      try {
+        const reply = await fetchGeminiAssistantReply(text);
+        document.getElementById(typingId)?.remove();
+        appendAiMessage(reply);
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        appendAiMessage(
+          `Estoy disponible <strong>24/7</strong> para ayudarte con el <strong>Sistema de Gestión Docente</strong>.<br>
+           Puedo guiarte paso a paso en:<br>
+           • <strong>Recuperar tu cuenta</strong> (por correo, celular o DNI)<br>
+           • <strong>Cómo registrarte</strong> como Docente o Administrador<br>
+           • <strong>Cambiar contraseña</strong> (mínimo 8 dígitos)<br>
+           • <strong>Actualizar tus datos</strong> en Mi Legajo Personal y gestionar tus <strong>10 tokens de un solo uso</strong>.<br><br>
+           ¿Sobre cuál de estos temas deseas ayuda?`
+        );
+      }
+    }
+
+    async function fetchGeminiAssistantReply(userQuery) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const systemPrompt = `Eres ${currentAiAssistantName}, un asistente virtual IA amable y profesional disponible 24/7 dentro de la plataforma web "Gestión Docente - Sistema de Administración Educativa".
+Ayudas a docentes y administradores en español de forma clara, breve (máximo 4 líneas) y útil sobre:
+1) Recuperar cuenta: mediante correo personal registrado, número de celular (9 dígitos) o DNI (8 dígitos) en "¿Olvidaste tu contraseña?".
+2) Cómo registrarse: en la pestaña "Crear Cuenta", eligiendo rol Docente o Administrador, DNI, celular y contraseña de 8+ dígitos.
+3) Cambiar contraseña: desde "Mi Legajo y Tokens" una vez dentro, o desde "¿Olvidaste tu contraseña?".
+4) Actualizar datos: en el apartado "Mi Legajo y Tokens" del menú desplegable.
+5) Tokens de seguridad 2FA: cada usuario recibe 10 claves de un solo uso que se consumen tras usarse y pueden regenerarse en Mi Legajo.
+Responde en HTML simple permitido (<br>, <strong>) sin bloques de código markdown.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      let delay = 1000;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (response.ok) {
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        }
+        await new Promise(res => setTimeout(res, delay));
+        delay *= 2;
+      }
+      throw new Error('Fallback local');
+    }
+  </script>
+</body>
+</html>
